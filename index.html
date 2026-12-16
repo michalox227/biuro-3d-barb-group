@@ -90,6 +90,20 @@ body.ready #loading{display:none}
   <span></span><button data-move="KeyW" aria-label="Do przodu">▲</button><span></span>
   <button data-move="KeyQ" aria-label="Obrót w lewo">⟲</button><button data-move="KeyS" aria-label="Do tyłu">▼</button><button data-move="KeyE" aria-label="Obrót w prawo">⟳</button>
 </div>
+<script>
+(function () {
+  function fail(m) {
+    var l = document.getElementById('loading'); if (!l || document.body.classList.contains('ready')) return;
+    l.textContent = '';
+    var a = document.createElement('div'); a.textContent = 'Nie udało się wczytać modelu hali.';
+    var b = document.createElement('small'); b.textContent = 'Sprawdź połączenie z internetem (Three.js ładuje się z cdn.jsdelivr.net) i odśwież stronę. Szczegóły: ' + m;
+    l.style.flexDirection = 'column'; l.style.textAlign = 'center'; l.style.gap = '8px'; l.appendChild(a); l.appendChild(b);
+  }
+  window.addEventListener('error', function (e) { fail(e.message || (e.target && e.target.src) || 'błąd ładowania'); }, true);
+  window.addEventListener('unhandledrejection', function (e) { fail(String(e.reason)); });
+  setTimeout(function () { fail('przekroczono czas ładowania'); }, 60000);
+})();
+</script>
 <script type="module" src="js/app.js"></script>
 </body>
 </html>

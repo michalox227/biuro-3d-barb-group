@@ -105,7 +105,7 @@ function buildSVG(level) {
 
     // furniture dots
     for (const f of FURNITURE) {
-      if (f.type === 'pendant' || !f.x || !f.z) continue;
+      if (f.type === 'pendant' || !Number.isFinite(f.x) || !Number.isFinite(f.z)) continue;
       const isUpper = (ROOMS.find(rm => rm.id === f.room) || {}).level;
       if (isUpper !== level) continue;
       const col = f.company === 'TZ' ? '#2a6fad' : f.company === 'GOS' ? '#c89040' : '#666';
@@ -120,7 +120,7 @@ function buildSVG(level) {
 
   if (level === 1) {
     for (const f of FURNITURE) {
-      if (f.type === 'pendant' || !f.x || !f.z) continue;
+      if (f.type === 'pendant' || !Number.isFinite(f.x) || !Number.isFinite(f.z)) continue;
       const isUpper = (ROOMS.find(rm => rm.id === f.room) || {}).level;
       if (isUpper !== 1) continue;
       const col = '#9060c0';

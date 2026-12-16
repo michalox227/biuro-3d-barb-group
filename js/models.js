@@ -171,6 +171,7 @@ function diningChair(g, x, z, rotY) {
   RB(c, -0.22, 0.22, 0.55, 0.86, -0.245, -0.195, MAT.leatherPlain(), 0.02);
   for (const sx of [-1, 1]) B(c, sx * 0.2 - 0.012, sx * 0.2 + 0.012, 0.45, 0.86, -0.23, -0.2, MAT.black());
 }
+const KEYS_MAT = () => mat('keys', () => { const t = canvasTex(256, 80, (c, w, h) => { c.fillStyle = '#0c0d0f'; c.fillRect(0, 0, w, h); c.fillStyle = '#2a2c30'; const rows = [14, 14, 13, 12, 6]; rows.forEach((n, j) => { const kw = (w - 8) / n; for (let i = 0; i < n; i++) { let x = 4 + i * kw, ww = kw - 2; if (j === 4) { if (i === 2) ww = kw * 3.2; else if (i > 2) x += kw * 2.2; } c.fillRect(x, 4 + j * 14.4, ww, 12); } }); }); t.anisotropy = 4; return new THREE.MeshStandardMaterial({ map: t, roughness: 0.6 }); });
 function monitors(g, cols, rows, deskD, deskH, size = 0.62, seed = 1, kinds = ['chart', 'table', 'chart', 'chart', 'table', 'chart']) {
   const hgt = size * 0.58, z = -deskD / 2 + 0.2;
   cyl(g, 0.12, 0.14, 0.02, 0, deskH + 0.01, z, MAT.black());
@@ -196,6 +197,25 @@ function chesterfield(g, w, d, h = 0.78) {
   }
   cyl(g, 0.11, 0.11, w - 0.1, 0, h - 0.04, -d / 2 + 0.12, MAT.leatherPlain(), 16, 0, Math.PI / 2);
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) cyl(g, 0.025, 0.02, 0.06, sx * (w / 2 - 0.08), 0.03, sz * (d / 2 - 0.08), MAT.walnut(), 8);
+  tufting(g, -w / 2 + arm + 0.08, w / 2 - arm - 0.08, seatH + 0.02, h - 0.1, -d / 2 + 0.255);
+}
+function tufting(g, x0, x1, y0, y1, z) { // pikowanie oparcia: guziki w układzie rombowym + zagłębienia (ciemne pierścienie)
+  const nx = Math.max(2, Math.round((x1 - x0) / 0.16)), rows = Math.max(2, Math.round((y1 - y0) / 0.13));
+  const bm = MAT.brass();
+  for (let j = 0; j < rows; j++) for (let i = 0; i < nx + (j % 2 ? -1 : 0); i++) {
+    const x = x0 + (x1 - x0) * (i + (j % 2 ? 0.5 : 0) + (j % 2 ? 0 : 0)) / Math.max(1, nx - 1), y = y0 + (y1 - y0) * (j + 0.5) / rows;
+    const b = new THREE.Mesh(new THREE.SphereGeometry(0.011, 8, 6), bm); b.position.set(x, y, z); g.add(b);
+  }
+  for (let j = 1; j < rows; j++) { const y = y0 + (y1 - y0) * j / rows; const l = B(g, x0, x1, y - 0.003, y + 0.003, z - 0.006, z - 0.002, MAT.black()); l.castShadow = false; }
+}
+function armchairModel(g, w, d, h = 0.84) { // fotel klubowy: jedna poduszka, wysokie skrzydła oparcia, niższe i szersze podłokietniki
+  const L = MAT.leather(), LP = MAT.leatherPlain(), seatH = 0.44, arm = 0.17;
+  RB(g, -w / 2 + 0.04, w / 2 - 0.04, 0.1, seatH - 0.1, -d / 2 + 0.06, d / 2 - 0.02, L, 0.05);
+  RB(g, -w / 2 + arm + 0.01, w / 2 - arm - 0.01, seatH - 0.1, seatH + 0.03, -d / 2 + 0.2, d / 2 - 0.02, LP, 0.07);
+  RB(g, -w / 2 + 0.06, w / 2 - 0.06, seatH - 0.1, h, -d / 2, -d / 2 + 0.22, L, 0.08);
+  for (const sx of [-1, 1]) { const x = sx * (w / 2 - arm / 2); RB(g, x - arm / 2, x + arm / 2, 0.1, h - 0.22, -d / 2 + 0.04, d / 2, L, 0.06); cyl(g, 0.085, 0.085, d - 0.1, x, h - 0.2, 0.0, LP, 16, Math.PI / 2); RB(g, x - arm / 2 * 0.9, x + arm / 2 * 0.9, h - 0.3, h + 0.02, -d / 2 + 0.01, -d / 2 + 0.2, L, 0.06); }
+  tufting(g, -w / 2 + arm + 0.08, w / 2 - arm - 0.08, seatH + 0.06, h - 0.1, -d / 2 + 0.225);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) cyl(g, 0.028, 0.018, 0.1, sx * (w / 2 - 0.09), 0.05, sz * (d / 2 - 0.09), MAT.walnut(), 8);
 }
 function tableWithChairs(g, f) {
   const { w, d, h = 0.75 } = f, round = f.round;
@@ -223,18 +243,53 @@ function tableWithChairs(g, f) {
   }
   if (round && f.chairsAround) for (let i = 0; i < f.chairsAround; i++) { const a = i * Math.PI * 2 / f.chairsAround; seat(g, Math.sin(a) * (w / 2 + 0.3), Math.cos(a) * (w / 2 + 0.3), a); }
 }
+const LEAF_GEOS = {};
+function leafGeo(len, wid, bend = 0.25) { // liść z krzywej Béziera, lekko wygięty wzdłuż osi (cache wg wymiarów)
+  const k = `${len.toFixed(3)}_${wid.toFixed(3)}_${bend}`; if (LEAF_GEOS[k]) return LEAF_GEOS[k];
+  const sh = new THREE.Shape(); sh.moveTo(0, 0);
+  sh.bezierCurveTo(wid * 0.95, len * 0.22, wid * 0.7, len * 0.72, 0, len); sh.bezierCurveTo(-wid * 0.7, len * 0.72, -wid * 0.95, len * 0.22, 0, 0);
+  const geo = new THREE.ShapeGeometry(sh, 4), p = geo.attributes.position;
+  for (let i = 0; i < p.count; i++) { const y = p.getY(i) / len; p.setZ(i, bend * len * y * y - Math.abs(p.getX(i)) * 0.25); }
+  geo.computeVertexNormals(); return (LEAF_GEOS[k] = geo);
+}
+const LEAFM = [0x1f4a22, 0x2a5a2a, 0x18381b, 0x3a6a2c].map((c, i) => () => mat('plantleaf' + i, () => new THREE.MeshStandardMaterial({ color: c, roughness: 0.5, side: THREE.DoubleSide })));
+function leaf(g, geo, mi, x, y, z, rx, ry, rz) { const m = new THREE.Mesh(geo, LEAFM[mi]()); m.position.set(x, y, z); m.rotation.set(rx, ry, rz, 'YXZ'); m.castShadow = true; g.add(m); return m; }
+function stem(g, pts, r0, r1, mt) { // gałązka jako rurka po krzywej
+  const curve = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)));
+  const m = new THREE.Mesh(new THREE.TubeGeometry(curve, 8, 1, 5), mt); // promień skalowany niżej
+  const pos = m.geometry.attributes.position, nrm = m.geometry.attributes.normal;
+  for (let i = 0; i < pos.count; i++) { const u = Math.floor(i / 6) / 8; const c = curve.getPoint(Math.min(1, u)); const rr = r0 + (r1 - r0) * u; pos.setXYZ(i, c.x + nrm.getX(i) * rr, c.y + nrm.getY(i) * rr, c.z + nrm.getZ(i) * rr); }
+  m.geometry.computeVertexNormals(); m.castShadow = true; g.add(m); return curve;
+}
 function plant(g, w, h, seed = 1) {
-  const r = R(seed * 13);
+  const r = R(seed * 13), kind = Math.abs(Math.floor(seed)) % 3;
   const pr = w / 2 * 0.75, ph = Math.min(0.55, h * 0.3);
-  cyl(g, pr, pr * 0.8, ph, 0, ph / 2, 0, MAT.matte(), 20);
-  cyl(g, pr * 0.95, pr * 0.95, 0.02, 0, ph - 0.03, 0, MAT.soil(), 20);
-  cyl(g, 0.025, 0.035, h * 0.6, 0, ph + h * 0.25, 0, MAT.soil(), 6);
-  const n = 7 + Math.floor(h * 4);
-  for (let i = 0; i < n; i++) {
-    const t = i / n, a = r() * Math.PI * 2, rad = w * (0.25 + 0.3 * Math.sin(t * Math.PI));
-    const m = new THREE.Mesh(new THREE.IcosahedronGeometry(0.12 + r() * 0.12 + w * 0.08, 0), r() < .5 ? MAT.leaf() : MAT.leaf2());
-    m.position.set(Math.cos(a) * rad, ph + h * 0.25 + t * (h - ph - 0.2) + 0.1, Math.sin(a) * rad);
-    m.scale.set(1.3, 0.6, 1); m.rotation.set(r(), r() * 3, r()); m.castShadow = true; g.add(m);
+  cyl(g, pr, pr * 0.8, ph, 0, ph / 2, 0, MAT.matte(), 24);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(pr, 0.012, 6, 28), MAT.matte()); rim.rotation.x = Math.PI / 2; rim.position.y = ph; g.add(rim);
+  cyl(g, pr * 0.93, pr * 0.93, 0.02, 0, ph - 0.03, 0, MAT.soil(), 24);
+  const top = h - ph, wood = MAT.soil();
+  if (kind === 0) { // figowiec: pień, rozgałęzienia, szerokie liście
+    const lean = (r() - 0.5) * 0.1;
+    stem(g, [[0, ph, 0], [lean, ph + top * 0.35, 0], [lean * 1.6, ph + top * 0.7, 0]], 0.03, 0.015, wood);
+    const nb = 5;
+    for (let b = 0; b < nb; b++) {
+      const a = b / nb * Math.PI * 2 + r(), y0 = ph + top * (0.45 + 0.1 * b / nb), reach = w * (0.28 + r() * 0.2);
+      stem(g, [[lean, y0, 0], [Math.cos(a) * reach * 0.6, y0 + top * 0.12, Math.sin(a) * reach * 0.6], [Math.cos(a) * reach, y0 + top * 0.2, Math.sin(a) * reach]], 0.012, 0.006, wood);
+      for (let k = 0; k < 7; k++) { const t = 0.3 + k * 0.1, aa = a + (r() - 0.5) * 1.6; const L = 0.16 + r() * 0.09;
+        leaf(g, leafGeo(L, L * 0.45), (b + k) % 4, Math.cos(a) * reach * t, y0 + top * 0.2 * t, Math.sin(a) * reach * t, -0.5 - r() * 0.6, -aa + Math.PI / 2, 0); }
+    }
+    for (let k = 0; k < 6; k++) { const aa = r() * 6.28, L = 0.2; leaf(g, leafGeo(L, L * 0.45), k % 4, lean * 1.6 + Math.cos(aa) * 0.04, ph + top * 0.72, Math.sin(aa) * 0.04, -0.9, -aa + Math.PI / 2, 0); }
+  } else if (kind === 1) { // sansewieria / strelicja: sztywne pionowe liście z pierwszego planu
+    const n = 12 + Math.floor(top * 6);
+    for (let i = 0; i < n; i++) { const a = r() * Math.PI * 2, rad = pr * 0.55 * Math.sqrt(r()), L = top * (0.55 + r() * 0.45);
+      leaf(g, leafGeo(L, 0.045 + r() * 0.025, 0.18), i % 4 === 3 ? 1 : (i % 2 ? 0 : 2), Math.cos(a) * rad, ph - 0.02, Math.sin(a) * rad, -(0.06 + r() * 0.22), -a + Math.PI / 2, 0); }
+  } else { // areka: łukowate ogonki z listkami po obu stronach
+    const n = 7;
+    for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + r() * 0.4, len = top * (0.8 + r() * 0.25), out = w * (0.32 + r() * 0.15);
+      const pts = [[0, ph, 0], [Math.cos(a) * out * 0.35, ph + len * 0.55, Math.sin(a) * out * 0.35], [Math.cos(a) * out * 0.85, ph + len * 0.88, Math.sin(a) * out * 0.85], [Math.cos(a) * out * 1.15, ph + len * 0.86, Math.sin(a) * out * 1.15]];
+      const cv = stem(g, pts, 0.009, 0.004, MAT.leaf2());
+      for (let k = 0; k < 9; k++) { const t = 0.35 + k * 0.07, p = cv.getPoint(Math.min(1, t)); for (const sd of [-1, 1]) leaf(g, leafGeo(0.2 - k * 0.008, 0.028, 0.1), (i + k) % 4, p.x, p.y, p.z, -0.2, -a + Math.PI / 2 + sd * 1.15, sd * 0.5); }
+    }
   }
 }
 function shelfUnit(g, w, d, h, books = true, seed = 3) {
@@ -504,14 +559,23 @@ const BOARD_TEX = { leaderboard: leaderboardTex, worldmap: worldMapTex, analytic
 function emissive(t, k = 1) { return new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: k, roughness: 0.3 }); }
 const BRONZE = () => mat('bronze', () => new THREE.MeshStandardMaterial({ color: 0x7c5a34, roughness: 0.38, metalness: 1 }));
 function blob(g, r, sx, sy, sz, x, y, z, m) { const o = new THREE.Mesh(new THREE.SphereGeometry(r, 24, 16), m); o.scale.set(sx, sy, sz); o.position.set(x, y, z); o.castShadow = true; g.add(o); return o; }
-function bull(g, f) {
+function bull(g, f) { // byk z brązu: tułów, kłąb, szyja, głowa z kufą i uszami, rogi, nogi z kopytami, ogon z kitką
   const ph = f.pedestal ?? 0.55; RB(g, -f.w / 2, f.w / 2, 0, ph, -f.d / 2, f.d / 2, MAT.stone(), 0.02);
   const b = new THREE.Group(); const s = (f.w - 0.1) / 1.35; b.scale.setScalar(s); b.position.y = ph; g.add(b); const M = BRONZE();
-  blob(b, 0.5, 1.0, 0.5, 0.42, -0.05, 0.78, 0, M); blob(b, 0.42, 0.75, 0.72, 0.52, 0.33, 0.86, 0, M);
-  blob(b, 0.19, 1.25, 0.95, 0.85, 0.72, 0.72, 0, M); blob(b, 0.11, 0.9, 0.8, 1.0, 0.9, 0.6, 0, M);
-  for (const sz of [-1, 1]) { const h = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.025, 8, 16, Math.PI * 0.75), M); h.position.set(0.7, 0.86, sz * 0.12); h.rotation.set(0, sz * 1.2, 0.6); b.add(h); }
-  for (const [x, z, a] of [[0.38, 0.14, -0.35], [0.38, -0.14, 0.15], [-0.38, 0.14, 0.4], [-0.38, -0.14, -0.2]]) { const l = cyl(b, 0.055, 0.04, 0.6, x + Math.sin(a) * 0.15, 0.32, z, M, 10); l.rotation.z = a; }
-  const tail = cyl(b, 0.02, 0.012, 0.5, -0.6, 0.95, 0, M, 8); tail.rotation.z = 0.9;
+  blob(b, 0.5, 1.0, 0.52, 0.42, -0.05, 0.78, 0, M); blob(b, 0.4, 0.8, 0.8, 0.55, 0.3, 0.9, 0, M);   // tułów + masywny kłąb
+  blob(b, 0.3, 0.9, 0.7, 0.75, 0.5, 0.8, 0, M);                                                      // szyja
+  blob(b, 0.2, 1.3, 0.9, 0.8, 0.78, 0.7, 0, M); blob(b, 0.12, 1.0, 0.8, 0.95, 0.94, 0.62, 0, M);     // czaszka + kufa
+  blob(b, 0.045, 1, 0.8, 1.2, 1.03, 0.58, 0.05, M); blob(b, 0.045, 1, 0.8, 1.2, 1.03, 0.58, -0.05, M); // nozdrza
+  for (const sz of [-1, 1]) {
+    const h = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.024, 8, 18, Math.PI * 0.7), M); h.position.set(0.72, 0.9, sz * 0.15); h.rotation.set(0, sz * 1.25, 0.5); b.add(h);
+    const ear = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), M); ear.scale.set(0.5, 1.2, 0.25); ear.position.set(0.66, 0.84, sz * 0.2); ear.rotation.z = 0.5; b.add(ear);
+  }
+  for (const [x, z, a, front] of [[0.4, 0.14, -0.2, 1], [0.4, -0.14, 0.12, 1], [-0.4, 0.14, 0.3, 0], [-0.4, -0.14, -0.15, 0]]) {
+    const l = cyl(b, front ? 0.07 : 0.06, 0.04, 0.5, x + Math.sin(a) * 0.1, 0.35, z, M, 12); l.rotation.z = a;
+    cyl(b, 0.05, 0.055, 0.05, x + Math.sin(a) * 0.19, 0.04, z, MAT.black(), 10);   // kopyto
+    if (!front) blob(b, 0.1, 0.8, 1.1, 0.7, x - 0.03, 0.58, z, M);               // udo
+  }
+  const tail = cyl(b, 0.02, 0.012, 0.5, -0.6, 0.9, 0, M, 8); tail.rotation.z = 0.5; blob(b, 0.05, 0.8, 1.6, 0.8, -0.79, 0.62, 0, M);
 }
 function tickerMachine(g, f) {
   cyl(g, 0.16, 0.2, 0.95, 0, 0.475, 0, MAT.black(), 24); cyl(g, 0.2, 0.2, 0.05, 0, 0.975, 0, MAT.brass(), 24);
@@ -536,6 +600,10 @@ const BUILDERS = {
     const cols = f.monitors ?? 2, rows = f.rows ?? 1;
     if (cols > 0) monitors(g, cols, rows, f.d, h, f.monitorSize ?? (rows > 1 ? 0.56 : 0.6), f.seed ?? 1, f.screens);
     RB(g, -0.22, 0.22, h, h + 0.02, f.d / 2 - 0.3, f.d / 2 - 0.15, MAT.black(), 0.008); // klawiatura
+    const kb = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.125), KEYS_MAT()); kb.rotation.x = -Math.PI / 2; kb.position.set(0, h + 0.0215, f.d / 2 - 0.2225); g.add(kb); // klawisze (tekstura)
+    RB(g, 0.27, 0.32, h, h + 0.028, f.d / 2 - 0.25, f.d / 2 - 0.17, MAT.black(), 0.02); // mysz
+    { const cp = new THREE.CatmullRomCurve3([new THREE.Vector3(0, h - 0.02, -f.d / 2 + 0.05), new THREE.Vector3(0.05, h - 0.3, -f.d / 2 + 0.06), new THREE.Vector3(0.08, 0.02, -f.d / 2 + 0.12), new THREE.Vector3(0.3, 0.01, -f.d / 2 + 0.3)]);
+      const cb = new THREE.Mesh(new THREE.TubeGeometry(cp, 14, 0.012, 5), MAT.black()); cb.castShadow = false; g.add(cb); } // wiązka kabli do podłogi
     accessories(g, f, h);
     if (f.chair !== false) officeChair(g, 0, f.d / 2 + 0.38, Math.PI, f.exec);
   },
@@ -553,7 +621,7 @@ const BUILDERS = {
   chair: (g) => diningChair(g, 0, 0, 0),
   table: tableWithChairs,
   sofa: (g, f) => chesterfield(g, f.w, f.d, f.h ?? 0.78),
-  armchair: (g, f) => chesterfield(g, f.w, f.d, f.h ?? 0.8),
+  armchair: (g, f) => armchairModel(g, f.w, f.d, f.h ?? 0.84),
   coffee_table: (g, f) => { const h = f.h ?? 0.42; B(g, -f.w / 2, f.w / 2, h - 0.04, h, -f.d / 2, f.d / 2, MAT.walnut()); B(g, -f.w / 2 + 0.05, f.w / 2 - 0.05, 0.08, 0.1, -f.d / 2 + 0.05, f.d / 2 - 0.05, MAT.walnut()); for (const sx of [-1, 1]) for (const sz of [-1, 1]) B(g, sx * (f.w / 2 - 0.05) - 0.015, sx * (f.w / 2 - 0.05) + 0.015, 0, h - 0.04, sz * (f.d / 2 - 0.05) - 0.015, sz * (f.d / 2 - 0.05) + 0.015, MAT.brass()); },
   rug: (g, f) => { const m = B(g, -f.w / 2, f.w / 2, 0.002, 0.014, -f.d / 2, f.d / 2, rugMat(f.seed ?? 1, f.tone ?? 'warm')); m.castShadow = false; },
   plant: (g, f) => plant(g, f.w ?? 0.6, f.h ?? 1.6, f.seed ?? 1),
@@ -649,8 +717,27 @@ const BUILDERS = {
   pendant: pendant,
   projector: (g, f) => { const y = f.hang ?? 2.4; B(g, -0.17, 0.17, y, y + 0.12, -0.15, 0.15, MAT.ceramic()); cyl(g, 0.04, 0.04, 0.03, 0, y + 0.06, 0.16, MAT.black(), 12, Math.PI / 2); cyl(g, 0.006, 0.006, (f.ceiling ?? 3) - y, 0, ((f.ceiling ?? 3) + y) / 2, 0, MAT.black(), 4); },
   console: (g, f) => { B(g, -f.w / 2, f.w / 2, 0, f.h, -f.d / 2, f.d / 2, MAT.ceramic()); B(g, -f.w / 2 + 0.02, f.w / 2 - 0.02, f.h * 0.45, f.h * 0.55, -f.d / 2 - 0.002, f.d / 2 + 0.002, MAT.black()); },
-  wc: (g) => { B(g, -0.18, 0.18, 0.5, 1.05, -0.3, -0.2, MAT.ceramic()); const bowl = cyl(g, 0.19, 0.16, 0.36, 0, 0.42, -0.02, MAT.ceramic(), 20); bowl.scale.z = 1.4; cyl(g, 0.2, 0.2, 0.03, 0, 0.61, -0.02, MAT.ceramic(), 20).scale.z = 1.4; B(g, -0.1, 0.1, 0.9, 0.92, -0.2, -0.19, MAT.chrome()); },
-  basin: (g) => { const b = cyl(g, 0.22, 0.17, 0.12, 0, 0.06, 0, MAT.ceramic(), 24); cyl(g, 0.012, 0.012, 0.22, 0, 0.11, -0.2, MAT.chrome()); B(g, -0.012, 0.012, 0.2, 0.22, -0.2, -0.08, MAT.chrome()); },
+  wc: (g) => { // WC podwieszane: zbiornik w obudowie, miska (lathe) wydłużona, deska i klapa, przycisk spłuczki
+    const C0 = MAT.ceramic();
+    B(g, -0.2, 0.2, 0.0, 1.05, -0.4, -0.3, MAT.matte()); // stelaż/obudowa w ścianie
+    const prof = [[0, 0], [0.13, 0.01], [0.17, 0.06], [0.19, 0.16], [0.2, 0.24], [0.185, 0.27], [0.17, 0.25], [0.15, 0.2], [0.12, 0.12], [0.0, 0.1]].map(p => new THREE.Vector2(p[0], p[1]));
+    const bowl = new THREE.Mesh(new THREE.LatheGeometry(prof, 28), C0); bowl.scale.z = 1.55; bowl.position.set(0, 0.34, -0.02); bowl.castShadow = true; g.add(bowl);
+    B(g, -0.19, 0.19, 0.34, 0.6, -0.31, -0.18, C0); // tył miski
+    const seat = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.018, 8, 28), MAT.matte()); seat.rotation.x = Math.PI / 2; seat.scale.y = 1.55; seat.position.set(0, 0.615, -0.02); g.add(seat);
+    RB(g, -0.17, 0.17, 0.62, 0.64, -0.3, 0.0, MAT.matte(), 0.01).rotation.x = -0.9; // klapa lekko uchylona
+    RB(g, -0.2, 0.2, 0.5, 0.96, -0.31, -0.2, C0, 0.02); // zbiornik
+    for (const sx of [-1, 1]) cyl(g, 0.028, 0.028, 0.012, sx * 0.05, 0.965, -0.255, MAT.chrome(), 16);
+    B(g, -0.1, 0.1, 0.18, 0.2, -0.4, -0.3, MAT.chrome());
+  },
+  basin: (g) => { // umywalka nablatowa: misa (półkula) z rantem, bateria z wylewką, odpływ
+    const C0 = MAT.ceramic();
+    const bowl = new THREE.Mesh(new THREE.SphereGeometry(0.22, 28, 14, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), C0); bowl.scale.set(1.15, 0.5, 0.95); bowl.position.y = 0.17; bowl.castShadow = true; g.add(bowl);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.012, 8, 32), C0); rim.rotation.x = Math.PI / 2; rim.scale.set(1.15, 0.95, 1); rim.position.y = 0.17; g.add(rim);
+    cyl(g, 0.022, 0.022, 0.006, 0, 0.065, 0, MAT.chrome(), 12);
+    cyl(g, 0.016, 0.02, 0.26, 0, 0.13, -0.28, MAT.chrome(), 12); // korpus baterii
+    const sp = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.009, 8, 16, Math.PI / 2), MAT.chrome()); sp.rotation.set(0, -Math.PI / 2, Math.PI / 2); sp.position.set(0, 0.26, -0.21); g.add(sp);
+    B(g, -0.006, 0.006, 0.24, 0.3, -0.285, -0.265, MAT.chrome()); // dźwignia
+  },
   mattress: (g, f) => { RB(g, -f.w / 2, f.w / 2, 0, f.h ?? 0.16, -f.d / 2, f.d / 2, MAT.linen(), 0.05); const ph = (f.h ?? 0.16); B(g, f.w / 2 - 0.45, f.w / 2 - 0.08, ph, ph + 0.1, -f.d / 2 + 0.12, f.d / 2 - 0.12, MAT.linen()); B(g, -f.w / 2 + 0.05, f.w / 2 * 0.2, ph, ph + 0.04, -f.d / 2 + 0.02, f.d / 2 - 0.02, MAT.blanket()); },
   lockers: (g, f) => { B(g, -f.w / 2, f.w / 2, 0, f.h, -f.d / 2, f.d / 2, MAT.black()); const n = Math.max(2, Math.round(f.w / 0.4)); for (let i = 0; i < n; i++) { const x = -f.w / 2 + f.w * (i + 0.5) / n; for (const y of [f.h * 0.25, f.h * 0.75]) { B(g, x - f.w / n / 2 + 0.01, x + f.w / n / 2 - 0.01, y - f.h * 0.24, y + f.h * 0.24, f.d / 2, f.d / 2 + 0.005, MAT.walnut()); B(g, x + f.w / n / 2 - 0.06, x + f.w / n / 2 - 0.04, y - 0.05, y + 0.05, f.d / 2, f.d / 2 + 0.02, MAT.brass()); } } },
   led_wall: (g, f) => { B(g, -f.w / 2 - 0.06, f.w / 2 + 0.06, -0.06, f.h + 0.06, -f.d / 2, f.d / 2 - 0.02, MAT.black()); const p = new THREE.Mesh(new THREE.PlaneGeometry(f.w, f.h), emissive(ledBoard(f.text ?? 'BARB GROUP'), 1.0)); p.position.set(0, f.h / 2, f.d / 2 - 0.015); g.add(p); },
