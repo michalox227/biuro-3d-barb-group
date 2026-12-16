@@ -21,8 +21,11 @@ const deg = THREE.MathUtils.degToRad;
 
 // ---------------------------------------------------------------- renderer
 const host = document.getElementById('view');
-const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); // płynność: ograniczona rozdzielczość na ekranach Retina
+const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' }); // AA robi MSAA w composerze
+// jakość adaptacyjna: w ruchu niższa rozdzielczość (płynność), po zatrzymaniu pełna ostrość + AO
+const QUALITY = { hi: Math.min(Math.max(devicePixelRatio, 1.5), 2), lo: 0 };
+QUALITY.lo = Math.max(0.75, QUALITY.hi * 0.55);
+renderer.setPixelRatio(QUALITY.hi);
 renderer.setSize(host.clientWidth, host.clientHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.035; // +15% jaśniej (było 0.9)
@@ -981,26 +984,48 @@ function frame() {
     ui.hud.textContent = 'Obracanie: lewy przycisk · przesuwanie: prawy · przybliżanie: kółko';
   }
   // drzwi: otwierają się, gdy kamera jest blisko
+  let doorsMoving = false;
   camera.getWorldPosition(tmp);
   const cx = tmp.x, cz = -tmp.z, cy = tmp.y;
   for (const d of doors) {
     const near = Math.hypot(cx - d.center.x, cz - d.center.z) < 2.3 && cy > d.y0 && cy < d.y0 + 3.2;
     const target = near ? d.open : 0;
     const da = (target - d.angle) * Math.min(1, dt * 6); d.angle += da;
-    if (Math.abs(da) > 1e-3) renderer.shadowMap.needsUpdate = true; // cień drzwi podczas ruchu
+    if (Math.abs(da) > 1e-3) { renderer.shadowMap.needsUpdate = true; doorsMoving = true; } // cień drzwi podczas ruchu
     d.pivot.rotation.y = d.angle;
   }
-  tickScreens(performance.now() / 1000);
-  composer.render(dt);
-  labelRenderer.render(scene, camera);
-  // jeśli komputer nie nadąża, wyłącz cieniowanie AO
-  perf.t += dt; perf.n++;
-  if (perf.t > 4 && gtao.enabled) { if (perf.t / perf.n > 0.05) gtao.enabled = false; perf.t = 0; perf.n = 0; }
+  tickScreens(now / 1000);
+  // ruch = zmiana kamery, wciśnięte klawisze, ruch drzwi lub przeciąganie myszą
+  camera.updateMatrixWorld();
+  const camMoved = !camera.matrixWorld.equals(perf.lastCam); perf.lastCam.copy(camera.matrixWorld);
+  const moving = camMoved || keys.size > 0 || perf.pointer || doorsMoving;
+  if (moving) {
+    perf.lastMove = now;
+    if (perf.state !== 'lo') setQuality('lo');
+    // w ruchu pilnujemy płynności: jeśli klatki są wolne, obniżamy rozdzielczość jeszcze trochę
+    perf.t += dt; perf.n++;
+    if (perf.n >= 30) { const avg = perf.t / perf.n; if (avg > 0.024 && QUALITY.lo > 0.6) { QUALITY.lo = Math.max(0.6, QUALITY.lo * 0.85); setQuality('lo', true); } perf.t = 0; perf.n = 0; }
+  } else if (perf.state !== 'hi' && now - perf.lastMove > 250) setQuality('hi');
+  // bez ruchu nie ma sensu liczyć 60 kl./s: odświeżamy tylko animowane ekrany (~8 kl./s)
+  if (moving || perf.dirty || now - perf.lastRender > 125) {
+    composer.render(dt);
+    labelRenderer.render(scene, camera);
+    perf.lastRender = now; perf.dirty = false;
+  }
   requestAnimationFrame(frame);
+}
+function setQuality(q, force) {
+  if (perf.state === q && !force) return;
+  perf.state = q; perf.dirty = true;
+  const pr = q === 'hi' ? QUALITY.hi : QUALITY.lo;
+  renderer.setPixelRatio(pr); composer.setPixelRatio(pr);
+  gtao.enabled = q === 'hi';
+  const w = host.clientWidth, h = host.clientHeight; renderer.setSize(w, h); composer.setSize(w, h);
 }
 function resize() {
   const w = host.clientWidth, h = host.clientHeight;
   renderer.setSize(w, h); composer.setSize(w, h); labelRenderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix();
+  if (typeof perf !== 'undefined') perf.dirty = true;
 }
 new ResizeObserver(resize).observe(host);
 
@@ -1020,7 +1045,10 @@ gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings
 composer.addPass(gtao);
 composer.addPass(new UnrealBloomPass(new THREE.Vector2(host.clientWidth, host.clientHeight), 0.22, 0.45, 1.2));
 composer.addPass(new OutputPass());
-const perf = { t: 0, n: 0 };
+const perf = { t: 0, n: 0, state: 'hi', lastMove: 0, lastRender: 0, dirty: true, pointer: false, lastCam: new THREE.Matrix4() };
+host.addEventListener('pointerdown', () => { perf.pointer = true; });
+addEventListener('pointerup', () => { perf.pointer = false; perf.dirty = true; });
+host.addEventListener('wheel', () => { perf.lastMove = performance.now(); perf.dirty = true; }, { passive: true });
 // odbicia: jednorazowe ujęcie wnętrza hali jako mapa otoczenia (posadzka i szkło odbijają lampy i ściany)
 {
   const rt = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType });
