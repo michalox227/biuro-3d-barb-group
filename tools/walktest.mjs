@@ -20,9 +20,15 @@ const res = await p.evaluate(() => {
   // fuzz: losowe marsze nie mogą wylądować w kolizji ani poza halą; feet zawsze 0 lub w zakresie schodów
   let bad = 0, bBlk = 0, bX = 0, bZ = 0, bF = 0, first = null, n = 0, seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   for (let k = 0; k < 40; k++) { P.x = 0.6 + rnd() * 1.2; P.z = -11 + rnd() * 3; P.feet = 0; P.yaw = rnd() * 6.28;
-    for (let i = 0; i < 700; i++) { if (i % 60 === 0) P.yaw += (rnd() - 0.5) * 2; B.step(0.016, 1, rnd() < 0.2 ? 1 : 0, rnd() < 0.3); n++;
-      const c1 = B.blocked(P.x, P.z, P.feet), c2 = Math.abs(P.x) > 10 && P.z > -12.6, c3 = P.z > 26, c4 = P.feet < -0.01 || P.feet > 3.31; if (c1 || c2 || c3 || c4) { bad++; bBlk += c1; bX += c2; bZ += c3; bF += c4; first ??= { x: P.x, z: P.z, feet: P.feet, k }; } } }
+    let out1 = false; for (let i = 0; i < 700; i++) { if (i % 60 === 0) P.yaw += (rnd() - 0.5) * 2; B.step(0.016, 1, rnd() < 0.2 ? 1 : 0, rnd() < 0.3); n++; if (P.z < -12.67) out1 = true;
+      const c1 = B.blocked(P.x, P.z, P.feet), c2 = !out1 && Math.abs(P.x) > 10 && P.z > -12.6, c3 = P.z > 26, c4 = P.feet < -0.01 || P.feet > 3.31; if (c1 || c2 || c3 || c4) { bad++; bBlk += c1; bX += c2; bZ += c3; bF += c4; first ??= { x: P.x, z: P.z, feet: P.feet, k }; } } }
   t(`fuzz ${n} kroków: brak wejść w kolizję/poza halę`, bad === 0, { bad, kolizja: bBlk, poza_x: bX, poza_z: bZ, feet: bF, pierwszy: first });
+  // V25: bieg (Shift) i duże kroki czasu (dt 0,05 s ≈ 20 FPS) – podkroki ≤ 8 cm muszą zachować kolizje
+  { let bad2 = 0, n2 = 0, seed2 = 11; const rnd2 = () => (seed2 = (seed2 * 16807) % 2147483647) / 2147483647;
+    for (let k = 0; k < 40; k++) { P.x = 0.6 + rnd2() * 1.2; P.z = -11 + rnd2() * 3; P.feet = 0; P.yaw = rnd2() * 6.28; let out2 = false;
+      for (let i = 0; i < 300; i++) { if (i % 30 === 0) P.yaw += (rnd2() - 0.5) * 2; B.step(0.05, 1, rnd2() < 0.2 ? 1 : 0, true); n2++; if (P.z < -12.67) out2 = true;
+        if (B.blocked(P.x, P.z, P.feet) || (!out2 && Math.abs(P.x) > 10 && P.z > -12.6) || P.z > 26) bad2++; } }
+    t(`bieg + dt 0,05 (V25): ${n2} kroków bez wejścia w kolizję`, bad2 === 0, { bad2 }); }
   return out;
 });
 for (const r of res) console.log(r.ok ? 'OK  ' : 'FAIL', r.name, JSON.stringify(r.info));

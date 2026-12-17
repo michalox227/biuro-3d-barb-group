@@ -21,7 +21,8 @@ Potrzebny jest internet (Three.js ładuje się z cdn.jsdelivr.net). Plik `index.
 - `node tools/audit.mjs [--json plik]` – audyt danych: unikalne ID, pomieszczenia, liczby x/z, obrysy w pomieszczeniach, nakładanie brył (kod wyjścia 1 przy błędzie).
 - `tools/report_instances.mjs` – generuje docs/V24_audyt_instancji.md (po `node tools/audit.mjs --json /tmp/audit.json`); `tools/instance_shots.mjs`, `tools/picktest.mjs`, `tools/room_lum.mjs` – zrzuty instancji, test pickItem, luminancja pokoi.
 - `tools/instance_shots_v24.mjs` – kadry 3/4 z góry dla wskazanych instancji w trzech ekspozycjach (lista id z pliku).
-- `node tools/walktest.mjs <port>` – test kolizji: schody w obie strony, balustrada, ściany, losowe marsze.
+- `node tools/walktest.mjs <port>` – test kolizji: schody w obie strony, balustrada, ściany, losowe marsze, bieg przy dużym kroku czasu.
+- `node tools/debt_test.mjs` – testy logiki zadłużenia (dane syntetyczne); `tools/v25_debt_e2e.mjs <port>`, `tools/v25_interact_e2e.mjs <port>` – E2E panelu i interakcji (Playwright).
 - `node tools/shots.mjs <etykieta> x <port>` – 36 zrzutów ze stałych kamer; `tools/perf.mjs <port>` – pomiar klatek/draw calls/trójkątów.
   Testy z przeglądarką wymagają `playwright`, google-chrome i serwera statycznego (patrz `tools/localsite.sh`).
 - Klawisz **T** (lub `#tech` w adresie) pokazuje obrysy techniczne kuchni; w trybie zwykłym są ukryte.

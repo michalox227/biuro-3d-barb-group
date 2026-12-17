@@ -1,1 +1,5 @@
 shots/
+# kopie zapasowe modułu zadłużenia (prywatne dane) – nigdy do repozytorium
+barb-zobowiazania-*.json
+barb-debt-*.json
+*.debt.json

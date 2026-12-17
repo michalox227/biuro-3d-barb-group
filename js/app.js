@@ -9,6 +9,8 @@ import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { initWorld, world, settings } from './world.js';
+import { initDebtModule } from './debt_panel.js';
 import { HALL, MEZZ, STAIRS, GROUND_BLOCK, ROOMS, SLEEP, CAPSULES, START_VIEW, DOOR_PLAN, BAL_PLAN } from './layout.js';
 import { FURNITURE } from './furniture.js';
 import { openPlan } from './plan.js';
@@ -902,19 +904,26 @@ function buildItemRegistry() {
 // Wybór obiektu promieniem: najpierw obrysy (Box3) meble, potem sprawdzenie zasłonięcia przez nieprzezroczystą architekturę
 // (ściany, stropy, konstrukcja) – szyby (materiały transparent) nie zasłaniają. Niewidoczne grupy są pomijane.
 const occRay = new THREE.Raycaster();
+let occKey = '', occList = [];
 function occluderMeshes() {
+  const key = Object.values(G).map(g => (g && g.visible ? 1 : 0)).join('') + (ui.mezz.checked ? 'm' : 'n'); // lista odświeżana tylko po zmianie widoczności grup
+  if (key === occKey) return occList;
   const out = [];
   for (const g of [G.building, G.rooms, G.ceilings]) {
     if (!g) continue;
     g.traverse(o => { if (o.isMesh && o.visible && !o.isInstancedMesh && o.material && !o.material.transparent && o.material.opacity >= 1) { let v = true; for (let p = o; p; p = p.parent) if (!p.visible) { v = false; break; } if (v) out.push(o); } });
   }
-  return out;
+  occKey = key; occList = out; return out;
 }
-function pickItem(ray) {
+// czy między początkiem promienia a odległością dist stoi nieprzezroczysta architektura
+function rayBlocked(ray, dist) { const occ = occluderMeshes(); if (!occ.length) return false; occRay.set(ray.origin, ray.direction); occRay.near = 0; occRay.far = Math.max(0, dist - 0.02); return occRay.intersectObjects(occ, false).length > 0; }
+
+function pickItem(ray, opts = {}) { // opts.ids: tylko te id (Set); opts.maxDist: maksymalny zasięg
   const cand = [], hit = new THREE.Vector3();
   for (const it of ITEMS.values()) {
     if (!it.group.visible || !G.furniture.visible) continue;
-    if (ray.intersectBox(it.box, hit)) cand.push([hit.distanceTo(ray.origin), it]);
+    if (opts.ids && !opts.ids.has(it.id)) continue;
+    if (ray.intersectBox(it.box, hit)) { const d = hit.distanceTo(ray.origin); if (opts.maxDist == null || d <= opts.maxDist) cand.push([d, it]); }
   }
   if (!cand.length) return null;
   cand.sort((a, b) => a[0] - b[0]);
@@ -970,18 +979,22 @@ function blocked(x, z, feet) {
   return false;
 }
 function step(dt, fwd, side, run = false) {
-  const sp = (run ? 4.2 : 2.0) * dt;
+  const total = (run ? settings.run : settings.walk) * dt; // prędkości z ustawień (domyślnie 4 / 6,5 m/s)
   const sy = Math.sin(player.yaw), cy = Math.cos(player.yaw);
   // świat: przód = (-sin, -cos) w (X, Zświata) -> projekt: (x, z) = (-sin, +cos)
   let dx = (-sy * fwd + cy * side), dz = (cy * fwd + sy * side);
-  const l = Math.hypot(dx, dz); if (l < 1e-6) return; dx *= sp / l; dz *= sp / l;
+  const l = Math.hypot(dx, dz); if (l < 1e-6) return; dx /= l; dz /= l;
   const tryMove = (nx, nz) => {
     const nf = floorAt(nx, nz, player.feet);
     if (Math.abs(nf - player.feet) > 0.45) return false;
     if (blocked(nx, nz, nf)) return false;
     player.x = nx; player.z = nz; player.feet = nf; return true;
   };
-  if (!tryMove(player.x + dx, player.z + dz)) { tryMove(player.x + dx, player.z); tryMove(player.x, player.z + dz); }
+  const n = Math.max(1, Math.ceil(total / 0.08)), sp = total / n; // podkroki ≤ 8 cm: kolizje działają także przy dużej prędkości i dużym dt
+  for (let k = 0; k < n; k++) {
+    const mx = dx * sp, mz = dz * sp;
+    if (!tryMove(player.x + mx, player.z + mz)) { const a = tryMove(player.x + mx, player.z), b = tryMove(player.x, player.z + mz); if (!a && !b) break; }
+  }
 }
 function applyWalkCamera() {
   camera.position.copy(W(player.x, player.feet + EYE, player.z));
@@ -1061,26 +1074,32 @@ for (const b of document.querySelectorAll('[data-view]')) b.addEventListener('cl
 // mysz: blokada wskaźnika (klik w widok) albo przeciąganie, gdy blokada niedostępna
 let drag = null;
 renderer.domElement.addEventListener('pointerdown', e => {
-  if (mode !== 'walk') return;
+  if (mode !== 'walk' || world.uiOpen) return;
+  if (document.pointerLockElement === renderer.domElement && e.button === 0) { world.interact(); return; } // LPM przy zablokowanym kursorze = interakcja z celownikiem
   drag = { x: e.clientX, y: e.clientY, moved: false };
 });
 addEventListener('pointerup', e => {
-  if (mode === 'walk' && drag && !drag.moved && e.pointerType === 'mouse' && !document.pointerLockElement) {
+  if (mode === 'walk' && drag && !drag.moved && e.pointerType === 'mouse' && !document.pointerLockElement && !world.uiOpen) {
+    const r = renderer.domElement.getBoundingClientRect();
+    if (world.target && Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2)) < 36) { world.interact(); drag = null; return; } // klik w celownik bez blokady kursora
     try { const p = renderer.domElement.requestPointerLock?.(); p?.catch?.(() => {}); } catch (_) {}
   }
   drag = null;
 });
 addEventListener('pointermove', e => {
-  if (mode !== 'walk') return;
+  if (mode !== 'walk' || world.uiOpen) return;
   let mx = 0, my = 0;
   if (document.pointerLockElement === renderer.domElement) { mx = e.movementX; my = e.movementY; }
   else if (drag) { mx = e.clientX - drag.x; my = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; if (Math.abs(mx) + Math.abs(my) > 1) drag.moved = true; }
   else return;
-  player.yaw -= mx * 0.0025; player.pitch = Math.max(-1.45, Math.min(1.45, player.pitch - my * 0.0025));
+  const cl = v => Math.max(-250, Math.min(250, v)), k = 0.0025 * settings.sens; // obcięcie skoków movementX (płynne rozglądanie) i czułość z ustawień
+  player.yaw -= cl(mx) * k; player.pitch = Math.max(-1.45, Math.min(1.45, player.pitch - cl(my) * k));
 });
 document.addEventListener('pointerlockchange', () => document.body.classList.toggle('locked', !!document.pointerLockElement));
 addEventListener('keydown', e => {
-  if (e.target.closest && e.target.closest('input,button') && e.key === ' ') return;
+  if (world.uiOpen) return; // panel otwarty: klawisze należą do panelu (Esc obsługuje menedżer paneli)
+  if (e.target.closest && e.target.closest('input,button,textarea,select') && e.key === ' ') return;
+  if (e.code === 'KeyF' && !e.repeat && mode === 'walk') { world.interact(); return; }
   keys.add(e.code);
   if (e.code === 'KeyT' && !e.repeat) { G.tech.visible = !G.tech.visible; perf.dirty = true; }
   if (mode !== 'walk' && /^(Key[WASD]|Arrow)/.test(e.code)) VIEWS.walk();
@@ -1110,13 +1129,14 @@ function frame() {
   if (document.hidden) { last = performance.now(); requestAnimationFrame(frame); return; } // karta w tle: nie renderujemy
   const now = performance.now(), dt = Math.min((now - last) / 1000, 0.05); last = now;
   if (mode === 'walk') {
+    if (!world.uiOpen) world.update?.(dt);
     const f = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0);
     let s = (keys.has('KeyD') ? 1 : 0) - (keys.has('KeyA') ? 1 : 0);
     if (keys.has('ArrowRight')) player.yaw -= 1.8 * dt;
     if (keys.has('ArrowLeft')) player.yaw += 1.8 * dt;
     if (keys.has('KeyQ')) player.yaw += 1.8 * dt;
     if (keys.has('KeyE')) player.yaw -= 1.8 * dt;
-    if (f || s) step(dt, f, s, keys.has('ShiftLeft') || keys.has('ShiftRight'));
+    if ((f || s) && !world.uiOpen) step(dt, f, s, keys.has('ShiftLeft') || keys.has('ShiftRight'));
     applyWalkCamera();
     const lvl = player.feet > 1.6 ? 1 : 0;
     ui.hud.textContent = `x ${fmt(player.x)} m · z ${fmt(player.z)} m · ${lvl ? 'antresola (y 3.30)' : 'parter'} · ${roomAt(player.x, player.z, lvl)}`;
@@ -1198,9 +1218,11 @@ host.addEventListener('wheel', () => { perf.lastMove = performance.now(); perf.d
   scene.environment = pmrem.fromCubemap(rt.texture).texture; scene.environmentIntensity = 0.7;
 }
 
+initDebtModule(); // V25: moduł zadłużenia (rejestr startuje pusty, dane tylko w przeglądarce)
+initWorld({ camera, renderer, scene, ITEMS, G, keys, getMode: () => mode, pickItem, rayBlocked, markDirty: () => { perf.dirty = true; } });
 VIEWS.entrance();
 document.body.classList.add('ready');
 requestAnimationFrame(frame);
 
 // API do konsoli i testów
-window.biuro = { ITEMS, pickItem, setItemPose, makeRay: (origin, direction) => new THREE.Ray(origin, direction), G, orbit, gtao, composer, scene, camera, ROOMS, CAPSULES, colliders, player, step, floorAt, blocked, addFurniture, VIEWS, setVisibility, renderer, doors };
+window.biuro = { world, settings, rayBlocked, ITEMS, pickItem, setItemPose, makeRay: (origin, direction) => new THREE.Ray(origin, direction), G, orbit, gtao, composer, scene, camera, ROOMS, CAPSULES, colliders, player, step, floorAt, blocked, addFurniture, VIEWS, setVisibility, renderer, doors };
