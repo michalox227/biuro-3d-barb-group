@@ -157,6 +157,8 @@ add({ id: 'prezes_roslina_1', room: 'gabinet_prezesa', type: 'plant', x: -9.45, 
 add({ id: 'prezes_roslina_2', room: 'gabinet_prezesa', type: 'plant', x: -9.5, z: 19.0, w: 0.5, h: 1.5, seed: 15 });
 add({ id: 'prezes_roslina_3', room: 'gabinet_prezesa', type: 'plant', x: -4.4, z: 19.3, w: 0.7, h: 1.8, seed: 16 });
 add({ id: 'prezes_roslina_4', room: 'gabinet_prezesa', type: 'plant', x: -4.4, z: 23.8, w: 0.6, h: 1.6, seed: 17 });
+add({ id: 'prezes_tablica_korkowa', room: 'gabinet_prezesa', type: 'corkboard', x: -4.105, z: 21.3, y: 4.55, rot: -90, w: 1.6, d: 0.05, h: 1.0, collide: false }); // V25: ściana działowa (x = -4), obok regału i roślin
+add({ id: 'prezes_laptop', room: 'gabinet_prezesa', type: 'laptop', x: -7.2, z: 23.5, y: 4.06, rot: 180, w: 0.32, d: 0.225, h: 0.22, collide: false }); // V25: otwarty laptop na biurku prezesa (ekran zwrócony do fotela)
 
 // ---------------------------------------------------------------- ANTRESOLA: ADMINISTRACJA, HR I KSIĘGOWOŚĆ (wspólne dla obu firm)
 for (const [col, x] of [[1, -2.4], [2, -0.8], [3, 0.8]]) {

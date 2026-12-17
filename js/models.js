@@ -1008,6 +1008,55 @@ more('console', (g, f) => { // podstawka, szczelina na dysk, dioda i żebra went
   const boom = cyl(g, 0.004, 0.004, s * 0.35, -s * 0.2, y + s * 0.62, s * 0.3, m, 4, 0, Math.PI / 2 - 0.5); }); // żuraw
 
 export function setContext(ctx) { C = ctx; }
+// ---------------------------------------------------------------- V25: tablica korkowa i laptop prezesa
+export const CORK = { frame: 0.06, face: 0.013 }; // szerokość ramy i zagłębienie powierzchni korka od przodu (m)
+BUILDERS.corkboard = (g, f) => { // tablica korkowa w ramie z ciemnego orzecha; notatki dodaje world.js (z rejestru modułów)
+  const w = f.w ?? 1.6, h = f.h ?? 1.0, d = f.d ?? 0.05, fr = CORK.frame, zf = d / 2 - CORK.face;
+  const frameM = mat('corkFrame', () => { const m = C.M.wood.clone(); m.color = new THREE.Color(0x5a3d2e); m.roughness = 0.5; return m; });
+  const corkT = mat('corkTex', () => canvasTex(512, 320, (x, W, H) => {
+    x.fillStyle = '#8f6a43'; x.fillRect(0, 0, W, H); const r = R(61);
+    for (let i = 0; i < 5200; i++) { const a = r(); x.fillStyle = a < 0.5 ? `rgba(120,76,38,${0.18 + r() * 0.3})` : a < 0.8 ? `rgba(214,170,112,${0.18 + r() * 0.3})` : `rgba(82,50,26,${0.2 + r() * 0.3})`; const s = 1 + r() * 3.4; x.beginPath(); x.ellipse(r() * W, r() * H, s, s * (0.5 + r() * 0.7), r() * 3, 0, 6.3); x.fill(); }
+    const gr = x.createRadialGradient(W / 2, H / 2, H * 0.25, W / 2, H / 2, W * 0.62); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(30,16,6,0.28)'); x.fillStyle = gr; x.fillRect(0, 0, W, H);
+  }));
+  const corkM = mat('corkMat', () => new THREE.MeshStandardMaterial({ map: corkT, bumpMap: corkT, bumpScale: 1.6, color: 0xd8c4a8, roughness: 0.96, metalness: 0 }));
+  B(g, -w / 2 + fr * 0.5, w / 2 - fr * 0.5, fr * 0.5, h - fr * 0.5, -d / 2, zf, mat('corkBack', () => new THREE.MeshStandardMaterial({ color: 0x1b1612, roughness: 0.9 })));
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(w - 2 * fr, h - 2 * fr), corkM); face.position.set(0, h / 2, zf + 0.0005); face.receiveShadow = true; g.add(face);
+  RB(g, -w / 2, w / 2, 0, fr, -d / 2, d / 2, frameM, 0.012); RB(g, -w / 2, w / 2, h - fr, h, -d / 2, d / 2, frameM, 0.012);
+  RB(g, -w / 2, -w / 2 + fr, fr, h - fr, -d / 2, d / 2, frameM, 0.012); RB(g, w / 2 - fr, w / 2, fr, h - fr, -d / 2, d / 2, frameM, 0.012);
+  const lip = mat('corkLip', () => new THREE.MeshStandardMaterial({ color: 0x2a1c13, roughness: 0.7 })); // wewnętrzna listwa tworzy cień przy krawędzi korka
+  B(g, -w / 2 + fr, w / 2 - fr, fr, fr + 0.007, zf, d / 2 - 0.002, lip); B(g, -w / 2 + fr, w / 2 - fr, h - fr - 0.007, h - fr, zf, d / 2 - 0.002, lip);
+  B(g, -w / 2 + fr, -w / 2 + fr + 0.007, fr, h - fr, zf, d / 2 - 0.002, lip); B(g, w / 2 - fr - 0.007, w / 2 - fr, fr, h - fr, zf, d / 2 - 0.002, lip);
+  B(g, -0.1, 0.1, 0.016, 0.044, d / 2 - 0.001, d / 2 + 0.002, MAT.brass()); // mosiężna tabliczka na dolnej listwie
+};
+BUILDERS.laptop = (g, f) => { // otwarty laptop 14": aluminiowa obudowa, klawiatura, touchpad, zawiasy, ekran z podglądem modułu finansowego (bez danych)
+  const w = f.w ?? 0.32, d = f.d ?? 0.225, hy = 0.0175, hz = -d / 2 + 0.005, al = Math.PI * -105 / 180, L = 0.215, t = 0.0055;
+  const alu = mat('lapAlu', () => new THREE.MeshStandardMaterial({ color: 0x9a9da3, roughness: 0.36, metalness: 0.85 }));
+  RB(g, -w / 2, w / 2, 0.003, 0.0165, -d / 2, d / 2, alu, 0.004);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) cyl(g, 0.007, 0.007, 0.003, sx * (w / 2 - 0.02), 0.0015, sz * (d / 2 - 0.02), MAT.black(), 8);
+  const keyT = mat('lapKeys', () => canvasTex(1024, 360, (x, W, H) => {
+    x.fillStyle = '#0c0d0f'; x.fillRect(0, 0, W, H); const rows = [[14, 0.62], [14, 1], [14, 1], [13, 1], [12, 1]]; const gap = 7;
+    rows.forEach(([n, hh], r) => { const kh = (H - 6 * gap) / 5.6 * (r === 0 ? 0.62 : 1), y = gap + r * ((H - 6 * gap) / 5.6 + gap) - (r ? ((H - 6 * gap) / 5.6) * 0.38 : 0), kw = (W - (n + 1) * gap) / n; for (let i = 0; i < n; i++) { const xx = gap + i * (kw + gap); x.fillStyle = '#1d1f23'; x.beginPath(); x.roundRect(xx, y, kw, kh, 6); x.fill(); x.fillStyle = 'rgba(255,255,255,.06)'; x.fillRect(xx + 3, y + 2, kw - 6, 3); } });
+  }));
+  const kb = new THREE.Mesh(new THREE.PlaneGeometry(0.272, 0.095), new THREE.MeshStandardMaterial({ map: keyT, roughness: 0.55 })); kb.rotation.x = -Math.PI / 2; kb.position.set(0, 0.0167, -0.03); kb.receiveShadow = true; g.add(kb);
+  const tp = new THREE.Mesh(new THREE.PlaneGeometry(0.112, 0.07), mat('lapPad', () => new THREE.MeshStandardMaterial({ color: 0x7f8288, roughness: 0.28, metalness: 0.7 }))); tp.rotation.x = -Math.PI / 2; tp.position.set(0, 0.0168, 0.056); g.add(tp);
+  RB(g, -0.058, 0.058, 0.0166, 0.0171, 0.0195, 0.0215, MAT.black(), 0.0004); // obrys touchpada
+  cyl(g, 0.0055, 0.0055, w * 0.62, 0, hy, hz, MAT.black(), 10, 0, Math.PI / 2); // zawias
+  const place = (m, lx, ly, lz, extra = 0) => { m.rotation.x = al + extra; m.position.set(lx, hy + (ly * Math.cos(al) - lz * Math.sin(al)), hz + (ly * Math.sin(al) + lz * Math.cos(al))); m.castShadow = true; g.add(m); return m; };
+  place(new THREE.Mesh(RB_GEO(w, t, L, 0.003), alu), 0, t / 2 + 0.0008, L / 2 + 0.003);
+  place(new THREE.Mesh(new THREE.PlaneGeometry(w - 0.012, L - 0.008), mat('lapBezel', () => new THREE.MeshStandardMaterial({ color: 0x050506, roughness: 0.5 }))), 0, 0.0006, L / 2 + 0.003, Math.PI / 2);
+  const scrT = mat('lapScreen', () => canvasTex(1024, 640, (x, W, H) => { // podgląd interfejsu: same kształty i zamaskowane wartości – żadnych prywatnych danych
+    x.fillStyle = '#0d0f12'; x.fillRect(0, 0, W, H); x.fillStyle = '#16181c'; x.fillRect(0, 0, W, 54); x.fillStyle = '#e9b949'; x.font = '600 24px system-ui,sans-serif'; x.fillText('BARB GROUP  ·  Finanse', 26, 35);
+    x.fillStyle = '#9a948a'; x.font = '20px system-ui,sans-serif'; x.fillText('Moje zobowiązania finansowe', W - 340, 35);
+    for (let i = 0; i < 4; i++) { const cx = 26 + i * 246; x.fillStyle = '#17191d'; x.beginPath(); x.roundRect(cx, 76, 232, 92, 12); x.fill(); x.fillStyle = '#6f6a60'; x.fillRect(cx + 16, 96, 96 + i * 8, 8); x.fillStyle = '#d8d2c4'; x.font = '600 34px system-ui,sans-serif'; x.fillText('•••• ••', cx + 16, 148); }
+    x.fillStyle = '#17191d'; x.beginPath(); x.roundRect(26, 190, 590, 270, 14); x.fill(); x.strokeStyle = '#2a2d33'; x.lineWidth = 1; for (let i = 0; i < 5; i++) { x.beginPath(); x.moveTo(50, 220 + i * 50); x.lineTo(592, 220 + i * 50); x.stroke(); }
+    x.strokeStyle = '#e9b949'; x.lineWidth = 4; x.beginPath(); for (let i = 0; i <= 24; i++) { const px = 50 + i * 22.6, py = 240 + i * 7 + Math.sin(i * 0.9) * 9; i ? x.lineTo(px, py) : x.moveTo(px, py); } x.stroke();
+    x.fillStyle = '#17191d'; x.beginPath(); x.roundRect(640, 190, 358, 270, 14); x.fill(); x.lineWidth = 22; x.strokeStyle = '#26282d'; x.beginPath(); x.arc(819, 325, 78, 0, 6.3); x.stroke(); x.strokeStyle = '#e9b949'; x.beginPath(); x.arc(819, 325, 78, -1.57, 1.1); x.stroke();
+    for (let i = 0; i < 3; i++) { x.fillStyle = '#17191d'; x.beginPath(); x.roundRect(26 + i * 330, 482, 316, 120, 12); x.fill(); x.fillStyle = '#26282d'; x.beginPath(); x.roundRect(46 + i * 330, 516, 276, 10, 5); x.fill(); x.fillStyle = '#b8862b'; x.beginPath(); x.roundRect(46 + i * 330, 516, 90 + i * 70, 10, 5); x.fill(); x.fillStyle = '#6f6a60'; x.fillRect(46 + i * 330, 498, 120, 8); }
+  }));
+  place(new THREE.Mesh(new THREE.PlaneGeometry(w - 0.026, L - 0.02), emissive(scrT, 0.85)), 0, 0.0003, L / 2 + 0.003, Math.PI / 2);
+  place(new THREE.Mesh(new THREE.CylinderGeometry(0.0012, 0.0012, 0.0006, 8), MAT.led()), 0, 0.0003, L - 0.004 + 0.003, 0);
+};
+
 export function hasModel(type) { return !!BUILDERS[type]; }
 export function buildModel(f) {
   const g = new THREE.Group();

@@ -57,4 +57,7 @@ export const MODEL_STATUS = {
   speakerphone: { ver: 24, note: 'chromowany pierścień, trzy przyciski' },
   barstool: { ver: 24, note: 'mosiężna lamówka siedziska' },
   console: { ver: 24, note: 'podstawka, szczelina dysku, dioda, żebra wentylacyjne' },
+  // V25 (nowe obiekty)
+  corkboard: { ver: 25, note: 'tablica korkowa w ramie z orzecha (nowy obiekt); notatki z rejestru modułów (js/world.js)' },
+  laptop: { ver: 25, note: 'otwarty laptop prezesa (nowy obiekt), ekran z podglądem modułu finansowego bez danych' },
 };
