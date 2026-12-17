@@ -1,0 +1,174 @@
+{
+ "tz_trader_61": {
+  "status": "obejrzany (kadr V24)",
+  "kadr": "3/4 z góry, 3 ekspozycje, pokoje ukryte"
+ },
+ "tz_trader_62": {
+  "status": "obejrzany (kadr V24)",
+  "kadr": "3/4 z góry, 3 ekspozycje, pokoje ukryte"
+ },
+ "tz_trader_63": {
+  "status": "obejrzany (kadr V24)",
+  "kadr": "3/4 z góry, 3 ekspozycje, pokoje ukryte"
+ },
+ "tz_dywan": {
+  "status": "obejrzany (kadr V24)",
+  "kadr": "3/4 z góry, 3 ekspozycje, pokoje ukryte"
+ },
+ "gos_stanowisko_12b": {
+  "status": "obejrzany (kadr V24)",
+  "kadr": "3/4 z góry, 3 ekspozycje, pokoje ukryte"
+ },
+ "gos_kolo_ratunkowe": {
+  "status": "obejrzany (kadr V24)",
+  "kadr": "3/4 z góry, 3 ekspozycje, pokoje ukryte"
+ },
+ "gos_mapa_projektow": {
+  "status": "obejrzany (kadr V24)",
+  "kadr": "3/4 z góry, 3 ekspozycje, pokoje ukryte"
+ },
+ "rozmowy_dywan": {
+  "status": "obejrzany (kadr V24)",
+  "kadr": "3/4 z góry, 3 ekspozycje, pokoje ukryte"
+ },
+ "wsp_dywan": {
+  "status": "obejrzany (kadr V24)",
+  "kadr": "3/4 z góry, 3 ekspozycje, pokoje ukryte"
+ },
+ "relaks_dywan": {
+  "status": "obejrzany (kadr V24)",
+  "kadr": "3/4 z góry, 3 ekspozycje, pokoje ukryte"
+ },
+ "wc_01": {
+  "status": "obejrzany (kadr V24)",
+  "kadr": "3/4 z góry, 3 ekspozycje, pokoje ukryte"
+ },
+ "wc_02": {
+  "status": "obejrzany (kadr V24)",
+  "kadr": "3/4 z góry, 3 ekspozycje, pokoje ukryte"
+ },
+ "wc_03": {
+  "status": "obejrzany (kadr V24)",
+  "kadr": "3/4 z góry, 3 ekspozycje, pokoje ukryte"
+ },
+ "wc_04": {
+  "status": "obejrzany (kadr V24)",
+  "kadr": "3/4 z góry, 3 ekspozycje, pokoje ukryte"
+ },
+ "laz_mydlo_1": {
+  "status": "obejrzany (kadr V24)",
+  "kadr": "3/4 z góry, 3 ekspozycje, pokoje ukryte"
+ },
+ "laz_mydlo_2": {
+  "status": "obejrzany (kadr V24)",
+  "kadr": "3/4 z góry, 3 ekspozycje, pokoje ukryte"
+ },
+ "snu_szafki": {
+  "status": "obejrzany (kadr V24)",
+  "kadr": "3/4 z góry, 3 ekspozycje, pokoje ukryte"
+ },
+ "kuchnia_zabudowa": {
+  "status": "obejrzany (kadr V24)",
+  "kadr": "3/4 z góry, 3 ekspozycje, pokoje ukryte"
+ },
+ "kuchnia_ekspres": {
+  "status": "obejrzany częściowo",
+  "kadr": "widoczny ekspres z kubkami, szczegóły bez wyraźnego powiększenia"
+ },
+ "kuchnia_mikrofala": {
+  "status": "niezweryfikowane",
+  "kadr": "mikrofala schowana w zabudowie kuchennej; kamera trafia w korpus szafki"
+ },
+ "kuchnia_woda": {
+  "status": "obejrzany (kadr V24)",
+  "kadr": "3/4 z góry, 3 ekspozycje, pokoje ukryte"
+ },
+ "prezes_fotel_gosc_1": {
+  "status": "obejrzany (kadr V24)",
+  "kadr": "3/4 z góry, 3 ekspozycje, pokoje ukryte"
+ },
+ "prezes_fotel_gosc_2": {
+  "status": "obejrzany (kadr V24)",
+  "kadr": "3/4 z góry, 3 ekspozycje, pokoje ukryte"
+ },
+ "prezes_dywan": {
+  "status": "obejrzany (kadr V24)",
+  "kadr": "3/4 z góry, 3 ekspozycje, pokoje ukryte"
+ },
+ "prezes_dywan_biurko": {
+  "status": "obejrzany (kadr V24)",
+  "kadr": "3/4 z góry, 3 ekspozycje, pokoje ukryte"
+ },
+ "konf_kamera": {
+  "status": "obejrzany (kadr V24)",
+  "kadr": "3/4 z góry, 3 ekspozycje, pokoje ukryte"
+ },
+ "konf_glosnik": {
+  "status": "obejrzany (mały obiekt)",
+  "kadr": "pierścień i przyciski widać jako drobny element na blacie"
+ },
+ "rozrywka_stolik": {
+  "status": "obejrzany (kadr V24)",
+  "kadr": "3/4 z góry, 3 ekspozycje, pokoje ukryte"
+ },
+ "rozrywka_dywan": {
+  "status": "obejrzany (kadr V24)",
+  "kadr": "3/4 z góry, 3 ekspozycje, pokoje ukryte"
+ },
+ "poczekalnia_dywan": {
+  "status": "obejrzany (kadr V24)",
+  "kadr": "3/4 z góry, 3 ekspozycje, pokoje ukryte"
+ },
+ "tz_sciana_ekranow": {
+  "status": "obejrzany (kadr V24)",
+  "kadr": "reprezentant typu V24"
+ },
+ "tz_pasek_notowan": {
+  "status": "obejrzany (kadr V24)",
+  "kadr": "reprezentant typu V24"
+ },
+ "gos_szyld": {
+  "status": "obejrzany (kadr V24)",
+  "kadr": "reprezentant typu V24"
+ },
+ "rozmowy_stolik": {
+  "status": "obejrzany (kadr V24)",
+  "kadr": "reprezentant typu V24"
+ },
+ "wsp_regal": {
+  "status": "obejrzany (kadr V24)",
+  "kadr": "reprezentant typu V24"
+ },
+ "cowork_stol": {
+  "status": "obejrzany (kadr V24)",
+  "kadr": "reprezentant typu V24"
+ },
+ "laz_reczniki": {
+  "status": "obejrzany (kadr V24)",
+  "kadr": "reprezentant typu V24"
+ },
+ "prezes_komoda": {
+  "status": "obejrzany (kadr V24)",
+  "kadr": "reprezentant typu V24"
+ },
+ "adm_drukarka": {
+  "status": "obejrzany (kadr V24)",
+  "kadr": "reprezentant typu V24"
+ },
+ "adm_tablica": {
+  "status": "obejrzany (kadr V24)",
+  "kadr": "reprezentant typu V24"
+ },
+ "adm_segregatory_1": {
+  "status": "obejrzany (kadr V24)",
+  "kadr": "reprezentant typu V24"
+ },
+ "rozrywka_hoker_1": {
+  "status": "obejrzany (kadr V24)",
+  "kadr": "reprezentant typu V24"
+ },
+ "rozrywka_playstation": {
+  "status": "obejrzany (kadr V24)",
+  "kadr": "reprezentant typu V24"
+ }
+}

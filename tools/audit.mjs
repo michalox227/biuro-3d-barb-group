@@ -1,5 +1,5 @@
 // Test integralności danych: node tools/audit.mjs [--json out.json]
-import { writeFileSync } from 'node:fs';
+import { writeFileSync, readFileSync } from 'node:fs';
 import { HALL, MEZZ, ROOMS, CAPSULES, STAIRS } from '../js/layout.js';
 import { FURNITURE } from '../js/furniture.js';
 import { MODEL_STATUS } from '../js/model_status.js';
@@ -39,6 +39,15 @@ const registry = FURNITURE.map(f => {
 // zgodność rejestru ulepszonych modeli z faktycznie używanymi typami
 { const used = new Set(FURNITURE.map(f => f.type));
   for (const t of Object.keys(MODEL_STATUS)) if (!used.has(t)) warn(`model_status:${t}`, 'typ oznaczony jako ulepszony, ale bez instancji w FURNITURE (info)', 'info'); }
+// V24: każdy używany typ musi mieć wpis w MODEL_STATUS; typy V23/V24 muszą mieć w js/models.js nadpisanie lub dodatek (more()/BUILDERS.typ =)
+{ const src = readFileSync(new URL('../js/models.js', import.meta.url), 'utf8'), used = new Set(FURNITURE.map(f => f.type));
+  for (const t of used) if (!MODEL_STATUS[t]) warn(`model_status:${t}`, 'używany typ nie ma wpisu w js/model_status.js', 'error');
+  for (const [t, m] of Object.entries(MODEL_STATUS)) if (m.ver >= 23 && used.has(t)) {
+    const re = new RegExp(`more\\(\\s*'${t}'|BUILDERS\\.${t}\\s*=|of \\[[^\\]]*'${t}'[^\\]]*\\]\\)?\\s*more`);
+    const re2 = new RegExp(`(more\\(\\s*|BUILDERS\\.|\\[[^\\]]*)['\\s]?${t}\\b`);
+    if (m.via) { if (!new RegExp(`function ${m.via}\\b`).test(src)) warn(`model_status:${t}`, `via=${m.via}: brak funkcji w models.js`, 'error'); continue; }
+    if (!re.test(src) && !re2.test(src)) warn(`model_status:${t}`, `status V${m.ver}, ale w models.js nie znaleziono nadpisania/dodatku`, 'error');
+  } }
 
 // nakładanie się prostokątów pomieszczeń na tym samym poziomie (open_space to pomieszczenie-tło całej hali, pomijane)
 { const rs = ROOMS.filter(r => r.id !== 'open_space');

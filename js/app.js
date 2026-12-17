@@ -381,6 +381,19 @@ const ENTR = { a: -1.0, b: 1.0, h: 2.6 };
   for (const s of [-1, 1]) beam(G.structure, W(s * (HX + WT), EAVE, z), W(0, RIDGE, z), t, 0.16, M.steel);
 }
 
+// V24: detale elewacji — obróbka blacharska na styku beton/blacha, rynna okapowa, listwy łączące arkusze blachy trapezowej, narożniki
+for (const [side, holes] of [[-1, leftHoles], [1, rightHoles]]) {
+  const o0 = side < 0 ? -HX - WT : HX + WT, o1 = side < 0 ? o0 - 0.04 : o0 + 0.04; // zewnętrzna płaszczyzna
+  const lo = Math.min(o0, o1), hi = Math.max(o0, o1);
+  box(G.structure, lo - 0.01, hi + 0.01, CONC_H - 0.03, CONC_H + 0.04, Z0 - WT, LEN + WT, M.steel, { cast: false });
+  box(G.structure, lo - 0.05, hi + 0.01, EAVE - 0.14, EAVE + 0.02, Z0 - WT, LEN + WT, M.steel, { cast: false }); // rynna
+  for (let z = Z0 - WT + 1.2; z < LEN + WT - 0.3; z += 1.2) { // łączenia arkuszy
+    if (holes.some(h => z > h.a0 - 0.05 && z < h.a1 + 0.05 && h.y1 > CONC_H && h.y0 < EAVE)) continue;
+    box(G.structure, lo - 0.012, hi + 0.012, CONC_H + 0.04, EAVE - 0.14, z - 0.015, z + 0.015, M.steel, { cast: false });
+  }
+  for (const zc of [Z0 - WT, LEN + WT]) box(G.structure, lo - 0.02, hi + 0.02, 0, EAVE, zc - 0.03, zc + 0.03, M.steel, { cast: false }); // narożniki
+}
+
 // ---------------------------------------------------------------- dach dwuspadowy ze świetlikami
 const SLOPE_A = Math.atan2(RIDGE - EAVE, HX + WT + 0.1);
 const SLOPE_L = Math.hypot(RIDGE - EAVE, HX + WT + 0.1);
@@ -403,6 +416,11 @@ for (const side of [-1, 1]) {
     for (const s of [SKY_S[0], (SKY_S[0] + SKY_S[1]) / 2, SKY_S[1]]) rbox(slope, s - 0.03, s + 0.03, th * 0.5 - 0.06, th * 0.5 + 0.03, a, b, M.steel);
   }
   rbox(slope, SKY_S[0], SKY_S[1], 0, th, cur, zr[1], M.roof);
+  // V24: kalenica, rynna okapowa oraz obróbki i kołnierze świetlików
+  rbox(slope, SLOPE_L - 0.12, SLOPE_L + 0.06, th, th + 0.05, zr[0], zr[1], M.steel);
+  rbox(slope, -0.05, 0.1, -0.06, th + 0.03, zr[0], zr[1], M.steel);
+  for (const [a, b2] of bays) for (const zz of [a, b2]) rbox(slope, SKY_S[0], SKY_S[1], th, th + 0.07, zz - 0.025, zz + 0.025, M.steel);
+  rbox(slope, SKY_S[0] - 0.05, SKY_S[0] + 0.02, th, th + 0.04, zr[0], zr[1], M.steel); rbox(slope, SKY_S[1] - 0.02, SKY_S[1] + 0.05, th, th + 0.04, zr[0], zr[1], M.steel);
   // płatwie
   for (const s of [0.6, 2.4, SKY_S[0] - 0.08, SKY_S[1] + 0.08, 8.6, SLOPE_L - 0.25]) rbox(slope, s - 0.08, s + 0.08, -0.22, 0, zr[0], zr[1], M.steel);
 }
@@ -909,7 +927,11 @@ function pickItem(ray) {
 }
 // Zmiana pozycji w rejestrze: aktualizuje dane i obrys wyboru. UWAGA: siatki po mergeStatic() są scalone,
 // więc sam model 3D się nie przesuwa – zmianę pozycji w widoku robi się w furniture.js i przeładowaniem.
+// UWAGA (V24): to NIE jest edytor. Aktualizuje tylko dane i obrys wyboru (pickItem); scalony mesh nie przesuwa się (it.stale = true).
+// Pełne przesuwanie wymagałoby wyłączenia obiektu ze scalania i jest odłożone na etap funkcjonalny.
+let warnedPose = false;
 function setItemPose(id, { x, z, rot } = {}) {
+  if (!warnedPose) { warnedPose = true; console.warn('setItemPose: przesuwa dane i obrys wyboru, ale nie scalony model (stale).'); }
   const it = ITEMS.get(id); if (!it) return false;
   const c = it.box.getCenter(new THREE.Vector3()), sz = it.box.getSize(new THREE.Vector3()), d = it.data;
   const nx = Number.isFinite(x) ? x : d.x, nz = Number.isFinite(z) ? z : d.z, nr = Number.isFinite(rot) ? rot : (d.rot ?? 0);

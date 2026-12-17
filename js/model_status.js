@@ -1,4 +1,5 @@
 // Jedno źródło prawdy: które typy modeli były ulepszone w której wersji (czyta je raport instancji i audyt).
+// via = nazwa wspólnej funkcji budującej w js/models.js, jeśli zmiana dotyczy jej, a nie nadpisania typu (audyt sprawdza, że istnieje).
 // ver = wersja, w której typ dostał ostatnie ulepszenie geometrii/detali.
 export const MODEL_STATUS = {
   // V22
@@ -35,8 +36,25 @@ export const MODEL_STATUS = {
   ticker_machine: { ver: 23, note: 'podstawa, taśma' },
   board: { ver: 23, note: 'listwy inox, wsporniki' },
   led_wall: { ver: 23, note: 'listwy inox, wsporniki' },
-  helmet: { ver: 23, note: 'tabliczka z przodu kasku' },
+  helmet: { ver: 23, via: 'hardHat', note: 'tabliczka z przodu kasku' },
   chair_office: { ver: 23, note: 'mechanizm kołyski, dźwignia, szew oparcia' },
-  chair: { ver: 23, note: 'poprzeczki' },
-  desk_exec: { ver: 23, note: 'kanał kablowy, przelotka, stopki (wspólny builder biurka)' },
+  chair: { ver: 23, via: 'diningChair', note: 'poprzeczki' },
+  desk_exec: { ver: 23, via: 'desk', note: 'kanał kablowy, przelotka, stopki (wspólny builder biurka)' },
+  // V24
+  videowall: { ver: 24, note: 'cokół, mosiężne listwy boczne' },
+  ticker: { ver: 24, note: 'mosiężne zakończenia i listwa dolna' },
+  sign: { ver: 24, note: 'mosiężna rama, wkręty dystansowe' },
+  coffee_table: { ver: 24, note: 'wstawka mosiężna w blacie, fartuch' },
+  shelf: { ver: 24, note: 'cokół, gzyms' },
+  table: { ver: 24, note: 'ciemna wstawka i przelotka kablowa w blacie' },
+  towel_disp: { ver: 24, note: 'dźwignia, szczelina, zamek' },
+  kitchen: { ver: 24, note: 'uchwyty szafek, mosiężny cokół' },
+  cabinet: { ver: 24, note: 'gzyms, cokół mosiężny, wkładki zamków' },
+  printer: { ver: 24, note: 'panel przycisków, taca wyjściowa, dioda' },
+  whiteboard: { ver: 24, note: 'półka z trzema markerami' },
+  binders: { ver: 24, note: 'dwie podpórki' },
+  camera_bar: { ver: 24, note: 'wspornik, soczewka, dioda' },
+  speakerphone: { ver: 24, note: 'chromowany pierścień, trzy przyciski' },
+  barstool: { ver: 24, note: 'mosiężna lamówka siedziska' },
+  console: { ver: 24, note: 'podstawka, szczelina dysku, dioda, żebra wentylacyjne' },
 };
