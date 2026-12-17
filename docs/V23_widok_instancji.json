@@ -1,0 +1,1262 @@
+[
+ {
+  "id": "tz_trader_11",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.6999999284744263
+ },
+ {
+  "id": "tz_trader_12",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.6999999284744263
+ },
+ {
+  "id": "tz_trader_13",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.6999999284744263
+ },
+ {
+  "id": "tz_trader_21",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.6999999284744263
+ },
+ {
+  "id": "tz_trader_22",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.6999999284744263
+ },
+ {
+  "id": "tz_trader_23",
+  "ok": true,
+  "angle": 1.5707963267948966,
+  "dist": 2.6999999284744263
+ },
+ {
+  "id": "tz_trader_31",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.6999999284744263
+ },
+ {
+  "id": "tz_trader_32",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.6999999284744263
+ },
+ {
+  "id": "tz_trader_33",
+  "ok": true,
+  "angle": 1.5707963267948966,
+  "dist": 2.6999999284744263
+ },
+ {
+  "id": "tz_trader_41",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.6999999284744263
+ },
+ {
+  "id": "tz_trader_42",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.6999999284744263
+ },
+ {
+  "id": "tz_trader_43",
+  "ok": true,
+  "angle": 1.5707963267948966,
+  "dist": 2.6999999284744263
+ },
+ {
+  "id": "tz_trader_51",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.6999999284744263
+ },
+ {
+  "id": "tz_trader_52",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.6999999284744263
+ },
+ {
+  "id": "tz_trader_53",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.6999999284744263
+ },
+ {
+  "id": "tz_trader_61",
+  "ok": true,
+  "angle": 3.141592653589793,
+  "dist": 2.6999999284744263
+ },
+ {
+  "id": "tz_trader_62",
+  "ok": true,
+  "angle": 3.141592653589793,
+  "dist": 2.6999999284744263
+ },
+ {
+  "id": "tz_trader_63",
+  "ok": true,
+  "angle": 1.5707963267948966,
+  "dist": 2.6999999284744263
+ },
+ {
+  "id": "tz_dywan",
+  "ok": false,
+  "angle": null,
+  "dist": 24.90000057220459
+ },
+ {
+  "id": "tz_sciana_ekranow",
+  "ok": true,
+  "angle": 0,
+  "dist": 6.6000001430511475
+ },
+ {
+  "id": "tz_ekran_led",
+  "ok": true,
+  "angle": 0,
+  "dist": 7.0950000286102295
+ },
+ {
+  "id": "tz_tablica_wynikow",
+  "ok": true,
+  "angle": 1.5707963267948966,
+  "dist": 7.0950000286102295
+ },
+ {
+  "id": "tz_pasek_notowan",
+  "ok": true,
+  "angle": 0,
+  "dist": 12.450000286102295
+ },
+ {
+  "id": "tz_byk",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.361261157775
+ },
+ {
+  "id": "tz_ticker_vintage",
+  "ok": true,
+  "angle": 0,
+  "dist": 1.8989999943226574
+ },
+ {
+  "id": "tz_roslina_1",
+  "ok": true,
+  "angle": 0,
+  "dist": 3.0523408291437963
+ },
+ {
+  "id": "tz_roslina_2",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.299995363312311
+ },
+ {
+  "id": "tz_roslina_3",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.0918715633956895
+ },
+ {
+  "id": "gos_stanowisko_11a",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.235000009164215
+ },
+ {
+  "id": "gos_stanowisko_11b",
+  "ok": true,
+  "angle": 1.5707963267948966,
+  "dist": 2.2350000091642146
+ },
+ {
+  "id": "gos_stanowisko_12a",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.235000009164215
+ },
+ {
+  "id": "gos_stanowisko_12b",
+  "ok": false,
+  "angle": null,
+  "dist": 2.2350000091642146
+ },
+ {
+  "id": "gos_stanowisko_21a",
+  "ok": true,
+  "angle": -1.5707963267948966,
+  "dist": 2.2350000091642137
+ },
+ {
+  "id": "gos_stanowisko_21b",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.2350000091642146
+ },
+ {
+  "id": "gos_stanowisko_22a",
+  "ok": true,
+  "angle": 0.7853981633974483,
+  "dist": 2.2350000091642137
+ },
+ {
+  "id": "gos_stanowisko_22b",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.2350000091642146
+ },
+ {
+  "id": "gos_stanowisko_31a",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.235000009164215
+ },
+ {
+  "id": "gos_stanowisko_31b",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.235000009164215
+ },
+ {
+  "id": "gos_stanowisko_32a",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.235000009164215
+ },
+ {
+  "id": "gos_stanowisko_32b",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.235000009164215
+ },
+ {
+  "id": "gos_stanowisko_41a",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.235000009164215
+ },
+ {
+  "id": "gos_stanowisko_41b",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.2350000091642137
+ },
+ {
+  "id": "gos_stanowisko_42a",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.235000009164215
+ },
+ {
+  "id": "gos_stanowisko_42b",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.2350000091642137
+ },
+ {
+  "id": "gos_szyld",
+  "ok": true,
+  "angle": 0,
+  "dist": 4.5
+ },
+ {
+  "id": "gos_kask_duzy",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.227552755882366
+ },
+ {
+  "id": "gos_platforma_model",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.3598461565961184
+ },
+ {
+  "id": "gos_kolo_ratunkowe",
+  "ok": true,
+  "angle": 0,
+  "dist": 1.3579951034030202
+ },
+ {
+  "id": "gos_mapa_projektow",
+  "ok": true,
+  "angle": 0.7853981633974483,
+  "dist": 5.294999957084653
+ },
+ {
+  "id": "podzial_gos_1",
+  "ok": true,
+  "angle": 0,
+  "dist": 3.633984415434023
+ },
+ {
+  "id": "podzial_gos_2",
+  "ok": true,
+  "angle": 3.141592653589793,
+  "dist": 3.6000001430511475
+ },
+ {
+  "id": "podzial_gos_3",
+  "ok": true,
+  "angle": 0,
+  "dist": 3.6000001430511475
+ },
+ {
+  "id": "podzial_gos_4",
+  "ok": true,
+  "angle": 3.141592653589793,
+  "dist": 3.6000001430511475
+ },
+ {
+  "id": "podzial_tz_1",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.400000035762787
+ },
+ {
+  "id": "podzial_tz_2",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.400000035762787
+ },
+ {
+  "id": "podzial_tz_3",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.4103767386353954
+ },
+ {
+  "id": "podzial_tz_4",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.400000035762787
+ },
+ {
+  "id": "podzial_tz_5",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.4070523541562743
+ },
+ {
+  "id": "podzial_tz_6",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.414105162445643
+ },
+ {
+  "id": "rozmowy_sofa_1",
+  "ok": true,
+  "angle": 0,
+  "dist": 3.0299999982118604
+ },
+ {
+  "id": "rozmowy_sofa_2",
+  "ok": true,
+  "angle": 0,
+  "dist": 3.0299999982118604
+ },
+ {
+  "id": "rozmowy_stolik",
+  "ok": true,
+  "angle": 1.5707963267948966,
+  "dist": 1.8000000715255737
+ },
+ {
+  "id": "rozmowy_dywan",
+  "ok": false,
+  "angle": null,
+  "dist": 5.3999998569488525
+ },
+ {
+  "id": "rozmowy_lampa",
+  "ok": true,
+  "angle": 0,
+  "dist": 6.6000001430511475
+ },
+ {
+  "id": "rozmowy_roslina",
+  "ok": true,
+  "angle": 1.5707963267948966,
+  "dist": 2.0630025441933664
+ },
+ {
+  "id": "wsp_marketing_1",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.400000035762787
+ },
+ {
+  "id": "wsp_it_1",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.6977718757155746
+ },
+ {
+  "id": "wsp_marketing_2",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.400000035762787
+ },
+ {
+  "id": "wsp_it_2",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.6977718757155733
+ },
+ {
+  "id": "wsp_szyld",
+  "ok": true,
+  "angle": 0,
+  "dist": 3.3000000715255737
+ },
+ {
+  "id": "wsp_regal",
+  "ok": true,
+  "angle": 0,
+  "dist": 3.6000001430511475
+ },
+ {
+  "id": "wsp_dywan",
+  "ok": false,
+  "angle": null,
+  "dist": 6.299999713897705
+ },
+ {
+  "id": "cowork_stol",
+  "ok": true,
+  "angle": 0,
+  "dist": 3.8999998569488525
+ },
+ {
+  "id": "cowork_lampa",
+  "ok": true,
+  "angle": 0,
+  "dist": 6.900000001899898
+ },
+ {
+  "id": "cowork_stolik_1",
+  "ok": true,
+  "angle": -1.5707963267948966,
+  "dist": 2.891114704224756
+ },
+ {
+  "id": "cowork_stolik_2",
+  "ok": true,
+  "angle": 1.5707963267948966,
+  "dist": 2.891114704224756
+ },
+ {
+  "id": "cowork_roslina",
+  "ok": true,
+  "angle": 0,
+  "dist": 1.9656311152226638
+ },
+ {
+  "id": "relaks_sofa",
+  "ok": true,
+  "angle": 0,
+  "dist": 3.6299999982118605
+ },
+ {
+  "id": "relaks_fotel_1",
+  "ok": true,
+  "angle": 0,
+  "dist": 1.5000000026822091
+ },
+ {
+  "id": "relaks_fotel_2",
+  "ok": true,
+  "angle": 0,
+  "dist": 1.5000000026822091
+ },
+ {
+  "id": "relaks_stolik",
+  "ok": true,
+  "angle": 0,
+  "dist": 1.8000000715255737
+ },
+ {
+  "id": "relaks_dywan",
+  "ok": false,
+  "angle": null,
+  "dist": 4.800000071525574
+ },
+ {
+  "id": "relaks_regal",
+  "ok": true,
+  "angle": 0,
+  "dist": 3.3000000715255737
+ },
+ {
+  "id": "relaks_lampa",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.520000010728836
+ },
+ {
+  "id": "relaks_roslina",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.4840909758876664
+ },
+ {
+  "id": "wc_01",
+  "ok": false,
+  "angle": null,
+  "dist": 1.5749999284744263
+ },
+ {
+  "id": "wc_02",
+  "ok": false,
+  "angle": null,
+  "dist": 1.5749999284744263
+ },
+ {
+  "id": "wc_03",
+  "ok": false,
+  "angle": null,
+  "dist": 1.5749999284744263
+ },
+ {
+  "id": "wc_04",
+  "ok": false,
+  "angle": null,
+  "dist": 1.5749999284744263
+ },
+ {
+  "id": "umywalka_1",
+  "ok": true,
+  "angle": 0,
+  "dist": 1.3
+ },
+ {
+  "id": "umywalka_2",
+  "ok": true,
+  "angle": 0,
+  "dist": 1.3
+ },
+ {
+  "id": "laz_mydlo_1",
+  "ok": false,
+  "angle": null,
+  "dist": 1.3
+ },
+ {
+  "id": "laz_mydlo_2",
+  "ok": false,
+  "angle": null,
+  "dist": 1.3
+ },
+ {
+  "id": "laz_kinkiet_1",
+  "ok": true,
+  "angle": 0,
+  "dist": 1.3
+ },
+ {
+  "id": "laz_kinkiet_2",
+  "ok": true,
+  "angle": 0,
+  "dist": 1.3
+ },
+ {
+  "id": "laz_kinkiet_3",
+  "ok": true,
+  "angle": 0,
+  "dist": 1.3
+ },
+ {
+  "id": "laz_reczniki",
+  "ok": true,
+  "angle": 0,
+  "dist": 1.3
+ },
+ {
+  "id": "laz_kosz",
+  "ok": true,
+  "angle": 0,
+  "dist": 1.3
+ },
+ {
+  "id": "materac_01",
+  "ok": true,
+  "angle": -1.5707963267948966,
+  "dist": 2.849999964237213
+ },
+ {
+  "id": "materac_02",
+  "ok": true,
+  "angle": -1.5707963267948966,
+  "dist": 2.849999964237213
+ },
+ {
+  "id": "materac_03",
+  "ok": true,
+  "angle": -1.5707963267948966,
+  "dist": 2.849999964237213
+ },
+ {
+  "id": "materac_04",
+  "ok": true,
+  "angle": -1.5707963267948966,
+  "dist": 2.849999964237213
+ },
+ {
+  "id": "materac_05",
+  "ok": true,
+  "angle": -1.5707963267948966,
+  "dist": 2.849999964237213
+ },
+ {
+  "id": "materac_06",
+  "ok": true,
+  "angle": -1.5707963267948966,
+  "dist": 2.849999964237213
+ },
+ {
+  "id": "materac_07",
+  "ok": true,
+  "angle": -1.5707963267948966,
+  "dist": 2.849999964237213
+ },
+ {
+  "id": "materac_08",
+  "ok": true,
+  "angle": -1.5707963267948966,
+  "dist": 2.849999964237213
+ },
+ {
+  "id": "snu_szafki",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.849999964237213
+ },
+ {
+  "id": "boks_1os_01_biurko",
+  "ok": true,
+  "angle": 0,
+  "dist": 1.965000003799796
+ },
+ {
+  "id": "boks_1os_02_biurko",
+  "ok": true,
+  "angle": 0,
+  "dist": 1.965000003799796
+ },
+ {
+  "id": "boks_1os_03_biurko",
+  "ok": true,
+  "angle": 0,
+  "dist": 1.965000003799796
+ },
+ {
+  "id": "boks_1os_04_biurko",
+  "ok": true,
+  "angle": 0,
+  "dist": 1.965000003799796
+ },
+ {
+  "id": "boks_4os_01_stol",
+  "ok": true,
+  "angle": 0,
+  "dist": 3.000000012516974
+ },
+ {
+  "id": "boks_4os_01_tv",
+  "ok": true,
+  "angle": 0,
+  "dist": 1.8990000486373901
+ },
+ {
+  "id": "boks_4os_02_stol",
+  "ok": true,
+  "angle": 0,
+  "dist": 3.000000012516974
+ },
+ {
+  "id": "boks_4os_02_tv",
+  "ok": true,
+  "angle": 0,
+  "dist": 1.8990000486373901
+ },
+ {
+  "id": "kuchnia_zabudowa",
+  "ok": false,
+  "angle": null,
+  "dist": 3.900000017881392
+ },
+ {
+  "id": "kuchnia_stol",
+  "ok": true,
+  "angle": 0,
+  "dist": 5.250000012516974
+ },
+ {
+  "id": "kuchnia_lampy",
+  "ok": true,
+  "angle": 1.5707963267948966,
+  "dist": 2.3400000214576764
+ },
+ {
+  "id": "kuchnia_roslina",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.1963975108244136
+ },
+ {
+  "id": "kuchnia_lodowka",
+  "ok": true,
+  "angle": 1.5707963267948966,
+  "dist": 2.8500000041350724
+ },
+ {
+  "id": "kuchnia_ekspres",
+  "ok": false,
+  "angle": null,
+  "dist": 1.3
+ },
+ {
+  "id": "kuchnia_mikrofala",
+  "ok": true,
+  "angle": -1.5707963267948966,
+  "dist": 1.3
+ },
+ {
+  "id": "kuchnia_woda",
+  "ok": true,
+  "angle": 0,
+  "dist": 1.995000001788139
+ },
+ {
+  "id": "serwer_1",
+  "ok": true,
+  "angle": 0,
+  "dist": 3
+ },
+ {
+  "id": "serwer_2",
+  "ok": true,
+  "angle": 0,
+  "dist": 3
+ },
+ {
+  "id": "magazyn_regal_1",
+  "ok": true,
+  "angle": 0,
+  "dist": 3.3000000715255737
+ },
+ {
+  "id": "magazyn_regal_2",
+  "ok": true,
+  "angle": 0,
+  "dist": 3.3000000715255737
+ },
+ {
+  "id": "magazyn_regal_3",
+  "ok": true,
+  "angle": 0,
+  "dist": 3.3000000715255737
+ },
+ {
+  "id": "magazyn_regal_4",
+  "ok": true,
+  "angle": 0,
+  "dist": 3.3000000715255737
+ },
+ {
+  "id": "magazyn_regal_5",
+  "ok": true,
+  "angle": 0,
+  "dist": 3.3000000715255737
+ },
+ {
+  "id": "prezes_biurko",
+  "ok": true,
+  "angle": 3.141592653589793,
+  "dist": 3.3000000715255724
+ },
+ {
+  "id": "prezes_fotel_gosc_1",
+  "ok": true,
+  "angle": 1.5707963267948966,
+  "dist": 1.3
+ },
+ {
+  "id": "prezes_fotel_gosc_2",
+  "ok": true,
+  "angle": -1.5707963267948966,
+  "dist": 1.3
+ },
+ {
+  "id": "prezes_komoda",
+  "ok": true,
+  "angle": 0.7853981633974483,
+  "dist": 3.600000143051146
+ },
+ {
+  "id": "prezes_regal",
+  "ok": true,
+  "angle": 0,
+  "dist": 3.6000001430511475
+ },
+ {
+  "id": "prezes_sofa",
+  "ok": true,
+  "angle": 0,
+  "dist": 3.3299999982118607
+ },
+ {
+  "id": "prezes_stolik",
+  "ok": true,
+  "angle": 0,
+  "dist": 1.6500000357627869
+ },
+ {
+  "id": "prezes_dywan",
+  "ok": false,
+  "angle": null,
+  "dist": 4.199999928474426
+ },
+ {
+  "id": "prezes_dywan_biurko",
+  "ok": false,
+  "angle": null,
+  "dist": 5.100000143051146
+ },
+ {
+  "id": "prezes_tv",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.874000012874602
+ },
+ {
+  "id": "prezes_pufa",
+  "ok": true,
+  "angle": 1.5707963267948966,
+  "dist": 1.3
+ },
+ {
+  "id": "prezes_lampa",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.520000010728836
+ },
+ {
+  "id": "prezes_lampa_2",
+  "ok": true,
+  "angle": -1.5707963267948966,
+  "dist": 2.520000010728836
+ },
+ {
+  "id": "prezes_roslina_1",
+  "ok": true,
+  "angle": 0,
+  "dist": 3.050240664820234
+ },
+ {
+  "id": "prezes_roslina_2",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.054232503416814
+ },
+ {
+  "id": "prezes_roslina_3",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.6759090494427618
+ },
+ {
+  "id": "prezes_roslina_4",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.4528869752487408
+ },
+ {
+  "id": "adm_stanowisko_1a",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.400000035762787
+ },
+ {
+  "id": "adm_stanowisko_1b",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.400000035762787
+ },
+ {
+  "id": "adm_stanowisko_2a",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.400000035762787
+ },
+ {
+  "id": "adm_stanowisko_2b",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.400000035762787
+ },
+ {
+  "id": "adm_stanowisko_3a",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.400000035762787
+ },
+ {
+  "id": "adm_stanowisko_3b",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.400000035762787
+ },
+ {
+  "id": "adm_szafa_1",
+  "ok": true,
+  "angle": 0,
+  "dist": 1.875
+ },
+ {
+  "id": "adm_szafa_2",
+  "ok": true,
+  "angle": 0,
+  "dist": 1.875
+ },
+ {
+  "id": "adm_szafa_3",
+  "ok": true,
+  "angle": 0,
+  "dist": 1.875
+ },
+ {
+  "id": "adm_szafa_4",
+  "ok": true,
+  "angle": 0,
+  "dist": 1.875
+ },
+ {
+  "id": "adm_drukarka",
+  "ok": true,
+  "angle": 0,
+  "dist": 1.531620748315004
+ },
+ {
+  "id": "adm_tablica",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.459999978542328
+ },
+ {
+  "id": "adm_woda",
+  "ok": true,
+  "angle": 0,
+  "dist": 1.9950000017881384
+ },
+ {
+  "id": "adm_segregatory_1",
+  "ok": true,
+  "angle": 0,
+  "dist": 1.4490000025928023
+ },
+ {
+  "id": "adm_segregatory_2",
+  "ok": true,
+  "angle": 0,
+  "dist": 1.4490000025928016
+ },
+ {
+  "id": "adm_segregatory_3",
+  "ok": true,
+  "angle": 0,
+  "dist": 1.449000002592802
+ },
+ {
+  "id": "adm_segregatory_4",
+  "ok": true,
+  "angle": 0,
+  "dist": 1.4490000025928023
+ },
+ {
+  "id": "adm_stolik",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.891114704224755
+ },
+ {
+  "id": "adm_roslina",
+  "ok": true,
+  "angle": -1.5707963267948966,
+  "dist": 2.224924183334246
+ },
+ {
+  "id": "konf_stol",
+  "ok": true,
+  "angle": 0,
+  "dist": 8.437975431662268
+ },
+ {
+  "id": "konf_tv",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.9489999413490295
+ },
+ {
+  "id": "konf_komoda",
+  "ok": true,
+  "angle": 1.5707963267948966,
+  "dist": 3.3000000715255737
+ },
+ {
+  "id": "konf_lampy",
+  "ok": true,
+  "angle": 3.141592653589793,
+  "dist": 5.3999998569488525
+ },
+ {
+  "id": "konf_tablica",
+  "ok": true,
+  "angle": 1.5707963267948966,
+  "dist": 3.6600000858306885
+ },
+ {
+  "id": "konf_kamera",
+  "ok": true,
+  "angle": 0,
+  "dist": 1.3499999642372131
+ },
+ {
+  "id": "konf_glosnik",
+  "ok": false,
+  "angle": null,
+  "dist": 1.3
+ },
+ {
+  "id": "konf_ekspres",
+  "ok": true,
+  "angle": 0,
+  "dist": 1.3
+ },
+ {
+  "id": "konf_roslina_1",
+  "ok": true,
+  "angle": 0,
+  "dist": 3.0030560657405836
+ },
+ {
+  "id": "konf_roslina_2",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.176451694911405
+ },
+ {
+  "id": "rozrywka_pingpong",
+  "ok": true,
+  "angle": 1.5707963267948966,
+  "dist": 4.110000014305115
+ },
+ {
+  "id": "rozrywka_lampa_pingpong",
+  "ok": true,
+  "angle": 0,
+  "dist": 3
+ },
+ {
+  "id": "rozrywka_barek",
+  "ok": true,
+  "angle": 1.5707963267948966,
+  "dist": 3.8625101897462737
+ },
+ {
+  "id": "rozrywka_hoker_1",
+  "ok": true,
+  "angle": 1.5707963267948966,
+  "dist": 1.3
+ },
+ {
+  "id": "rozrywka_hoker_2",
+  "ok": true,
+  "angle": 3.141592653589793,
+  "dist": 1.3
+ },
+ {
+  "id": "rozrywka_hoker_3",
+  "ok": true,
+  "angle": -1.5707963267948966,
+  "dist": 1.3
+ },
+ {
+  "id": "rozrywka_hamak_1",
+  "ok": true,
+  "angle": 0,
+  "dist": 4.154271912127733
+ },
+ {
+  "id": "rozrywka_hamak_2",
+  "ok": true,
+  "angle": 0,
+  "dist": 4.154271912127733
+ },
+ {
+  "id": "rozrywka_hamak_3",
+  "ok": true,
+  "angle": 0,
+  "dist": 4.154271912127733
+ },
+ {
+  "id": "rozrywka_tv",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.8740000128746033
+ },
+ {
+  "id": "rozrywka_szafka_tv",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.849999964237213
+ },
+ {
+  "id": "rozrywka_playstation",
+  "ok": true,
+  "angle": 0,
+  "dist": 1.3
+ },
+ {
+  "id": "rozrywka_sofa_1",
+  "ok": true,
+  "angle": 0,
+  "dist": 3.3299999982118607
+ },
+ {
+  "id": "rozrywka_sofa_2",
+  "ok": true,
+  "angle": 0,
+  "dist": 3.0299999982118617
+ },
+ {
+  "id": "rozrywka_sofa_3",
+  "ok": true,
+  "angle": 0,
+  "dist": 3.0299999982118617
+ },
+ {
+  "id": "rozrywka_stolik",
+  "ok": true,
+  "angle": -1.5707963267948966,
+  "dist": 1.6500000357627869
+ },
+ {
+  "id": "rozrywka_dywan",
+  "ok": false,
+  "angle": null,
+  "dist": 5.4720000003129226
+ },
+ {
+  "id": "rozrywka_biblioteczka",
+  "ok": true,
+  "angle": 0,
+  "dist": 3
+ },
+ {
+  "id": "rozrywka_roslina",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.382531792103893
+ },
+ {
+  "id": "os_roslina_1",
+  "ok": true,
+  "angle": 0,
+  "dist": 1.941666806392687
+ },
+ {
+  "id": "os_roslina_2",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.3777755175608752
+ },
+ {
+  "id": "os_roslina_3",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.3502698314054093
+ },
+ {
+  "id": "os_roslina_4",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.3384785165197206
+ },
+ {
+  "id": "os_roslina_5",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.0594165354697562
+ },
+ {
+  "id": "recepcja_lada",
+  "ok": true,
+  "angle": 0,
+  "dist": 4.9500000053644175
+ },
+ {
+  "id": "recepcja_krzeslo",
+  "ok": true,
+  "angle": 0,
+  "dist": 1.3
+ },
+ {
+  "id": "recepcja_roslina_1",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.7082278383975726
+ },
+ {
+  "id": "recepcja_roslina_2",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.6747375758384107
+ },
+ {
+  "id": "poczekalnia_sofa_1",
+  "ok": true,
+  "angle": 0.7853981633974483,
+  "dist": 3.3299999982118607
+ },
+ {
+  "id": "poczekalnia_sofa_2",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.8799999982118596
+ },
+ {
+  "id": "poczekalnia_stolik",
+  "ok": true,
+  "angle": 0,
+  "dist": 1.3
+ },
+ {
+  "id": "poczekalnia_dywan",
+  "ok": false,
+  "angle": null,
+  "dist": 5.699999928474426
+ },
+ {
+  "id": "poczekalnia_roslina_1",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.4422852131133417
+ },
+ {
+  "id": "poczekalnia_roslina_2",
+  "ok": true,
+  "angle": 0,
+  "dist": 2.6028975135726595
+ }
+]
