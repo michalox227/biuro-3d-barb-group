@@ -935,6 +935,72 @@ more('lifebuoy', (g, f) => { B(g, -0.04, 0.04, 0.0, f.w, -0.002, 0.03, MAT.black
 more('ticker_machine', (g) => { cyl(g, 0.24, 0.26, 0.04, 0, 0.02, 0, MAT.brass(), 20); const c = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.004, 5, 16, Math.PI * 1.4), MAT.ceramic()); c.position.set(0.06, 0.96, 0.1); c.rotation.set(0.4, 0.3, 0); g.add(c); });
 for (const t of ['board', 'led_wall']) more(t, (g, f) => { const m = MAT.chrome(); B(g, -f.w / 2 - 0.065, f.w / 2 + 0.065, f.h + 0.058, f.h + 0.064, f.d / 2 - 0.05, f.d / 2 - 0.015, m); B(g, -f.w / 2 - 0.065, f.w / 2 + 0.065, -0.064, -0.058, f.d / 2 - 0.05, f.d / 2 - 0.015, m); for (const sx of [-1, 1]) B(g, sx * f.w * 0.3 - 0.03, sx * f.w * 0.3 + 0.03, f.h * 0.3, f.h * 0.7, -f.d / 2 - 0.03, -f.d / 2, MAT.matte()); });
 more('rig_model', (g, f) => { const s = f.w, y = (f.pedestal ?? 0.95) + 0.01, m = mat('derrick2', () => new THREE.MeshStandardMaterial({ color: 0xd8d2c4, roughness: 0.55 }));
+
+// ---------------------------------------------------------------- V24: detale pozostałych 16 typów (tylko prostopadłościany/cylindry, bez tekstur)
+more('videowall', (g, f) => { // cokół z mosiężnym wykończeniem i listwy boczne
+  B(g, -f.w / 2, f.w / 2, 0, 0.05, -0.04, 0.05, MAT.black()); B(g, -f.w / 2, f.w / 2, 0.05, 0.056, 0.05, 0.062, MAT.brass());
+  for (const sx of [-1, 1]) B(g, sx * f.w / 2 - 0.01, sx * f.w / 2 + 0.01, 0.05, (f.screenY ?? 1.1) + 1.7, -0.04, 0.05, MAT.brass());
+});
+more('ticker', (g, f) => { // mosiężne zakończenia i listwa dolna
+  for (const sx of [-1, 1]) B(g, sx * f.w / 2 - 0.012, sx * f.w / 2 + 0.012, -0.005, f.h + 0.005, -f.d / 2 - 0.005, f.d / 2, MAT.brass());
+  B(g, -f.w / 2, f.w / 2, -0.012, 0.0, -f.d / 2, f.d / 2, MAT.brass());
+});
+more('sign', (g, f) => { // mosiężna rama i 4 wkręty dystansowe
+  const t = 0.012, z0 = 0.0, z1 = 0.02;
+  B(g, -f.w / 2 - t, f.w / 2 + t, f.h, f.h + t, z0, z1, MAT.brass()); B(g, -f.w / 2 - t, f.w / 2 + t, -t, 0, z0, z1, MAT.brass());
+  for (const sx of [-1, 1]) B(g, sx * f.w / 2 + (sx > 0 ? 0 : -t), sx * f.w / 2 + (sx > 0 ? t : 0), 0, f.h, z0, z1, MAT.brass());
+  for (const sx of [-1, 1]) for (const sy of [0.15, 0.85]) cyl(g, 0.008, 0.008, 0.02, sx * (f.w / 2 - 0.05), f.h * sy, -0.02, MAT.chrome(), 6, Math.PI / 2);
+});
+more('coffee_table', (g, f) => { // mosiężna wstawka w blacie i fartuch
+  const h = f.h ?? 0.42, i = 0.03;
+  B(g, -f.w / 2 + i, f.w / 2 - i, h - 0.0005, h + 0.0015, -f.d / 2 + i, -f.d / 2 + i + 0.006, MAT.brass()); B(g, -f.w / 2 + i, f.w / 2 - i, h - 0.0005, h + 0.0015, f.d / 2 - i - 0.006, f.d / 2 - i, MAT.brass());
+  B(g, -f.w / 2 + 0.03, f.w / 2 - 0.03, h - 0.085, h - 0.04, -f.d / 2 + 0.03, f.d / 2 - 0.03, MAT.walnut());
+});
+more('shelf', (g, f) => { // cokół i gzyms
+  B(g, -f.w / 2, f.w / 2, 0, 0.06, -f.d / 2 + 0.02, f.d / 2 + 0.01, MAT.black()); B(g, -f.w / 2 - 0.01, f.w / 2 + 0.01, f.h, f.h + 0.025, -f.d / 2, f.d / 2 + 0.015, MAT.walnut());
+});
+more('table', (g, f) => { // ciemna krawędź blatu i skrzynka z przelotką na przewody
+  B(g, -0.1, 0.1, 0.69, 0.725, -0.12, 0.12, MAT.black()); cyl(g, 0.035, 0.035, 0.004, 0, 0.7255, 0, MAT.chrome(), 14);
+});
+more('towel_disp', (g) => { // dźwignia, szczelina na ręcznik i zamek
+  B(g, -0.06, 0.06, 0.06, 0.075, 0.06, 0.085, MAT.black()); B(g, -0.1, 0.1, 0.0, 0.012, 0.03, 0.062, MAT.black()); cyl(g, 0.008, 0.008, 0.008, 0.11, 0.3, 0.064, MAT.brass(), 8, Math.PI / 2);
+});
+more('kitchen', (g, f) => { // uchwyty szafek i cokół
+  const w = f.w, d = f.d, h = f.h ?? 0.9, n = Math.round((w - 0.65) / 0.6);
+  for (let i = 0; i < n; i++) { const x = -w / 2 + (w - 0.65) * (i + 0.5) / n; B(g, x - 0.1, x + 0.1, h - 0.1, h - 0.09, d / 2 - 0.02, d / 2 + 0.02, MAT.brass()); }
+  B(g, -w / 2 + 0.01, w / 2 - 0.66, 0.0, 0.1, d / 2 - 0.08, d / 2 - 0.075, MAT.brass());
+});
+more('cabinet', (g, f) => { // gzyms, cokół mosiężny, wkładki zamków
+  B(g, -f.w / 2 - 0.01, f.w / 2 + 0.01, f.h, f.h + 0.02, -f.d / 2 - 0.005, f.d / 2 + 0.01, MAT.walnut());
+  B(g, -f.w / 2 + 0.03, f.w / 2 - 0.03, 0.055, 0.06, f.d / 2 - 0.05, f.d / 2 - 0.045, MAT.brass());
+  for (let i = 0; i < (f.doors ?? Math.max(1, Math.round(f.w / 0.6))); i++) { const x = -f.w / 2 + f.w * (i + 0.5) / (f.doors ?? Math.max(1, Math.round(f.w / 0.6))); cyl(g, 0.008, 0.008, 0.004, x, f.h - 0.14, f.d / 2 + 0.002, MAT.chrome(), 8, Math.PI / 2); }
+});
+more('printer', (g) => { // panel przycisków, taca wyjściowa i dioda
+  B(g, 0.1, 0.25, 0.975, 0.99, 0.14, 0.26, MAT.black()); for (let i = 0; i < 4; i++) B(g, 0.11 + i * 0.035, 0.135 + i * 0.035, 0.99, 0.994, 0.2, 0.225, MAT.ceramic());
+  B(g, -0.24, 0.24, 0.46, 0.475, 0.27, 0.4, MAT.matte()); B(g, 0.2, 0.22, 0.99, 0.994, 0.17, 0.19, MAT.led());
+});
+more('whiteboard', (g, f) => { // półka na markery z 3 markerami i narożniki
+  B(g, -0.3, 0.3, -0.03, -0.012, 0, 0.06, MAT.chrome());
+  [0x1f3f8f, 0xb2302a, 0x1f6b3a].forEach((c, i) => B(g, -0.12 + i * 0.1, -0.12 + i * 0.1 + 0.09, -0.012, 0.0, 0.015, 0.03, mat('mk' + i, () => new THREE.MeshStandardMaterial({ color: c, roughness: 0.5 }))));
+});
+more('binders', (g, f) => { // dwa podpórki
+  for (const sx of [-1, 1]) B(g, sx * ((f.w ?? 1) / 2 + 0.005) - 0.004, sx * ((f.w ?? 1) / 2 + 0.005) + 0.004, 0, 0.26, -0.13, 0.13, MAT.black());
+});
+more('camera_bar', (g) => { // wspornik, soczewka i dioda
+  B(g, -0.02, 0.02, 0.08, 0.2, -0.03, 0.0, MAT.black()); cyl(g, 0.012, 0.012, 0.006, 0, 0.04, 0.046, MAT.black(), 12, Math.PI / 2); B(g, 0.3, 0.32, 0.055, 0.065, 0.04, 0.043, MAT.led());
+});
+more('speakerphone', (g) => { // chromowany pierścień i trzy przyciski
+  const r = new THREE.Mesh(new THREE.TorusGeometry(0.125, 0.004, 5, 24), MAT.chrome()); r.rotation.x = Math.PI / 2; r.position.y = 0.031; g.add(r);
+  for (const a of [0, 2.094, 4.188]) cyl(g, 0.012, 0.012, 0.004, Math.cos(a) * 0.07, 0.032, Math.sin(a) * 0.07, MAT.chrome(), 8);
+});
+more('barstool', (g, f) => { // lamówka siedziska i trzy stopki
+  const h = f.h ?? 0.75, p = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.008, 5, 24), MAT.brass()); p.rotation.x = Math.PI / 2; p.position.y = h - 0.07; g.add(p);
+});
+more('console', (g, f) => { // podstawka, szczelina na dysk, dioda i żebra wentylacyjne
+  B(g, -f.w / 2 - 0.03, f.w / 2 + 0.03, -0.0, 0.012, -f.d / 2 - 0.01, f.d / 2 + 0.01, MAT.black());
+  B(g, -f.w / 2 + 0.01, f.w / 2 - 0.01, f.h * 0.7, f.h * 0.7 + 0.004, f.d / 2, f.d / 2 + 0.003, MAT.black()); B(g, -0.01, 0.01, f.h * 0.9, f.h * 0.9 + 0.012, f.d / 2, f.d / 2 + 0.003, MAT.led());
+  for (let i = 0; i < 5; i++) B(g, f.w / 2, f.w / 2 + 0.003, 0.05 + i * 0.012, 0.055 + i * 0.012, -f.d / 2 + 0.03, f.d / 2 - 0.03, MAT.black());
+});
   const bx = s * 0.2, bz = s * 0.18, base = s * 0.07, topw = s * 0.02, H = s * 0.6;
   const corner = (k, lv) => { const t = lv / 3, w = base + (topw - base) * t; return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => new THREE.Vector3(bx + a * w, y + s * 0.42 + H * t, bz + b * w))[k]; };
   for (let lv = 0; lv < 3; lv++) for (let k = 0; k < 4; k++) { const A = corner(k, lv), B2 = corner(k, lv + 1), A2 = corner((k + 1) % 4, lv), B3 = corner((k + 1) % 4, lv + 1);
