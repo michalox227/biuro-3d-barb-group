@@ -53,11 +53,11 @@ export const ROOMS = [
   { id: 'zaplecze',         name: 'Zaplecze / magazyn (rezerwa)', level: 0, x0: -10, x1: 7.2, z0: 20.2, z1: 26 },
   // --- Parter, środek ---
   { id: 'open_space',       name: 'Open space', level: 0, x0: -4.8, x1: 10, z0: -8.67, z1: 17.0 },
-  { id: 'poczekalnia',      name: 'Poczekalnia',              level: 0, x0: -10, x1: -7.5, z0: -12.67, z1: -8.67 },
+  { id: 'poczekalnia',      name: 'Poczekalnia',              level: 0, x0: -10, x1: -7.5, z0: -12.67, z1: -7.2 },
   { id: 'recepcja',         name: 'Recepcja / lobby',         level: 0, x0: -7.5, x1: 10,  z0: -12.67, z1: -8.67 },
   { id: 'dzialy_wspolne',   name: 'Marketing i IT (wspólne)', level: 0, x0: -10, x1: -4.8, z0: -8.67, z1: 0 },
   // --- Antresola (od lewej) ---
-  { id: 'strefa_rozrywki',  name: 'Strefa rozrywki (rzutnik, bilard, TV)', level: 1, x0: -10, x1: -4.8, z0: 6.0, z1: 17.0 },
+  { id: 'strefa_rozrywki',  name: 'Strefa rozrywki (ping-pong, bar, hamaki, TV + PlayStation)', level: 1, x0: -10, x1: -4.8, z0: 6.0, z1: 17.0 },
   { id: 'balkon',           name: 'Balkon',                   level: 1, x0: -10,  x1: 10,   z0: 17.0, z1: 18.5 },
   { id: 'gabinet_prezesa',  name: 'Gabinet prezesa',          level: 1, x0: -10,  x1: -4.0, z0: 18.5, z1: 26   },
   { id: 'administracja_hr', name: 'Administracja i HR',       level: 1, x0: -4.0, x1: 2.5,  z0: 18.5, z1: 26   },

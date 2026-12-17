@@ -103,31 +103,14 @@ function buildSVG(level) {
     // GOS zone indicator
     svg += `<text x="${tx(-2)}" y="${tz(12)}" text-anchor="middle" fill="${COLORS.GOS.text}" font-size="11" font-weight="bold" opacity="0.4">GO ON [OFF] SHORE</text>`;
 
-    // furniture dots
-    for (const f of FURNITURE) {
-      if (f.type === 'pendant' || !f.x || !f.z) continue;
-      const isUpper = (ROOMS.find(rm => rm.id === f.room) || {}).level;
-      if (isUpper !== level) continue;
-      const col = f.company === 'TZ' ? '#2a6fad' : f.company === 'GOS' ? '#c89040' : '#666';
-      const sz = f.type === 'workstation' ? 3 : f.type === 'sofa' ? 4 : 2;
-      svg += `<circle cx="${tx(f.x)}" cy="${tz(f.z)}" r="${sz}" fill="${col}" opacity="0.5"/>`;
-    }
+    svg += footprints(0);
 
     // entrance marker
     svg += `<polygon points="${tx(-1.5)},${tz(HALL.front - 0.5)} ${tx(0)},${tz(HALL.front - 1.8)} ${tx(1.5)},${tz(HALL.front - 0.5)}" fill="none" stroke="#ffd84a" stroke-width="1.5"/>`;
     svg += `<text x="${tx(0)}" y="${tz(HALL.front - 2.2)}" text-anchor="middle" fill="#ffd84a" font-size="10" font-weight="bold">WEJŚCIE GŁÓWNE</text>`;
   }
 
-  if (level === 1) {
-    for (const f of FURNITURE) {
-      if (f.type === 'pendant' || !f.x || !f.z) continue;
-      const isUpper = (ROOMS.find(rm => rm.id === f.room) || {}).level;
-      if (isUpper !== 1) continue;
-      const col = '#9060c0';
-      const sz = f.type === 'sofa' ? 4 : f.type === 'pingpong' ? 5 : 2;
-      svg += `<circle cx="${tx(f.x)}" cy="${tz(f.z)}" r="${sz}" fill="${col}" opacity="0.5"/>`;
-    }
-  }
+  if (level === 1) svg += footprints(1);
 
   // dimension lines
   const dimY = level === 0 ? tz(HALL.front) + 18 : tz(17) + 18;
@@ -149,12 +132,29 @@ function buildSVG(level) {
   svg += `<line x1="${sbX + sbW}" y1="${sbY - 3}" x2="${sbX + sbW}" y2="${sbY + 3}" stroke="#ccc" stroke-width="1"/>`;
   svg += `<text x="${sbX + sbW / 2}" y="${sbY - 5}" text-anchor="middle" fill="#ccc" font-size="8">5 m</text>`;
 
-  // north arrow
-  const naX = tx(10) + 24, naY = tz(HALL.length) + 10;
-  svg += `<line x1="${naX}" y1="${naY + 20}" x2="${naX}" y2="${naY}" stroke="#ccc" stroke-width="1.5" marker-end="url(#arr)"/>`;
-  svg += `<text x="${naX}" y="${naY - 4}" text-anchor="middle" fill="#ccc" font-size="9" font-weight="bold">N</text>`;
+  // brak strzałki północy: orientacja geograficzna hali nie jest zdefiniowana w modelu
 
   return svg;
+}
+
+// Obrysy mebli (pozycja, wymiary, obrót, typ, pomieszczenie) zamiast kropek; front zaznaczony kreską.
+const FP_DEFAULT = { plant: [0.5, 0.5], planter: [1, 0.5], chair_office: [0.55, 0.55], chair: [0.45, 0.45], barstool: [0.4, 0.4], floor_lamp: [0.3, 0.3], bin: [0.3, 0.3], wc: [0.4, 0.6], basin: [0.5, 0.45], hammock: [0.9, 0.9], pouf: [0.6, 0.6] };
+function footprints(level) {
+  let out = '';
+  for (const f of FURNITURE) {
+    if (f.type === 'pendant' || f.type === 'sconce' || f.type === 'projector' || f.type === 'sign' || !Number.isFinite(f.x) || !Number.isFinite(f.z)) continue;
+    const room = ROOMS.find(rm => rm.id === f.room);
+    if (!room || room.level !== level) continue;
+    const dflt = FP_DEFAULT[f.type] || [0.4, 0.4];
+    const w = Number.isFinite(f.w) ? f.w : dflt[0], d = Number.isFinite(f.d) ? f.d : dflt[1];
+    const col = level === 1 ? '#9060c0' : f.company === 'TZ' ? '#2a6fad' : f.company === 'GOS' ? '#c89040' : '#7a7a7a';
+    const rot = Number.isFinite(f.rot) ? f.rot : 0, pw = w * SCALE, pd = d * SCALE;
+    // front mebla = lokalne +z => na planie (z w górę) po obrocie 0 front jest skierowany w dół (do wejścia)
+    out += `<g transform="translate(${tx(f.x).toFixed(1)} ${tz(f.z).toFixed(1)}) rotate(${-rot})"><title>${f.id} · ${f.type} · ${room.name} · ${w.toFixed(2)}×${d.toFixed(2)} m · obrót ${rot}°</title>` +
+      `<rect x="${(-pw / 2).toFixed(1)}" y="${(-pd / 2).toFixed(1)}" width="${pw.toFixed(1)}" height="${pd.toFixed(1)}" fill="${col}" fill-opacity="0.35" stroke="${col}" stroke-width="0.7"/>` +
+      `<line x1="${(-pw * 0.25).toFixed(1)}" y1="${(pd / 2).toFixed(1)}" x2="${(pw * 0.25).toFixed(1)}" y2="${(pd / 2).toFixed(1)}" stroke="#fff" stroke-width="1.2" opacity="0.8"/></g>`;
+  }
+  return out;
 }
 
 function buildLegend(level) {
@@ -172,7 +172,7 @@ function buildLegend(level) {
       <td class="ld">${[tag, desc].filter(Boolean).join(' · ')}</td>
     </tr>`;
   }
-  html += '</table>';
+  html += '</table><p class="plan-note" style="font-size:11px;opacity:.65;margin-top:8px">Powierzchnie są orientacyjne (geometria prostokątów w modelu), nie są certyfikowane. Obrysy mebli: prostokąt = wymiary w ×d, biała kreska = front. Kierunki świata nie są zdefiniowane.</p>';
   return html;
 }
 
