@@ -55,7 +55,7 @@ export const ROOMS = [
   { id: 'open_space',       name: 'Open space', level: 0, x0: -4.8, x1: 10, z0: -8.67, z1: 17.0 },
   { id: 'poczekalnia',      name: 'Poczekalnia',              level: 0, x0: -10, x1: -7.5, z0: -12.67, z1: -7.2 },
   { id: 'recepcja',         name: 'Recepcja / lobby',         level: 0, x0: -7.5, x1: 10,  z0: -12.67, z1: -8.67 },
-  { id: 'dzialy_wspolne',   name: 'Marketing i IT (wspólne)', level: 0, x0: -10, x1: -4.8, z0: -8.67, z1: 0 },
+  { id: 'dzialy_wspolne',   name: 'Marketing i IT (wspólne)', level: 0, x0: -10, x1: -4.8, z0: -7.2, z1: 0 },
   // --- Antresola (od lewej) ---
   { id: 'strefa_rozrywki',  name: 'Strefa rozrywki (ping-pong, bar, hamaki, TV + PlayStation)', level: 1, x0: -10, x1: -4.8, z0: 6.0, z1: 17.0 },
   { id: 'balkon',           name: 'Balkon',                   level: 1, x0: -10,  x1: 10,   z0: 17.0, z1: 18.5 },
@@ -89,3 +89,7 @@ export const CAPSULES = (() => {
 
 // Kadr startowy (odpowiada głównej wizualizacji z wejścia).
 export const START_VIEW = { x: 0.2, z: -11.77, eye: 1.6, lookAt: { x: 0.2, y: 3.75, z: 17 }, fov: 62 };
+
+// Elementy zapisywane przez app.js podczas budowy sceny, żeby rzut (plan.js) rysował to samo, co model: drzwi i balustrady.
+export const DOOR_PLAN = [];
+export const BAL_PLAN = [];
