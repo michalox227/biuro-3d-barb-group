@@ -9,7 +9,7 @@ import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { HALL, MEZZ, STAIRS, GROUND_BLOCK, ROOMS, SLEEP, CAPSULES, START_VIEW } from './layout.js';
+import { HALL, MEZZ, STAIRS, GROUND_BLOCK, ROOMS, SLEEP, CAPSULES, START_VIEW, DOOR_PLAN, BAL_PLAN } from './layout.js';
 import { FURNITURE } from './furniture.js';
 import { openPlan } from './plan.js';
 import { buildModel, setContext, tickScreens } from './models.js';
@@ -221,6 +221,7 @@ function steelWindow(parent, axis, c, a0, a1, y0, y1, cell = 0.62) {
 // ---------------------------------------------------------------- drzwi (otwierają się automatycznie przy podejściu)
 const doors = [];
 function addDoor(parent, { axis, c, a, b, y0 = 0, h = 2.2, kind = 'solid', swing = 1, double = false, t = 0.05 }) {
+  DOOR_PLAN.push({ axis, c, a, b, level: y0 > 3 ? 1 : 0, double, kind, swing });
   const leaves = double ? [[a, (a + b) / 2, 'a'], [(a + b) / 2, b, 'b']] : [[a, b, 'a']];
   for (const [la, lb, hinge] of leaves) {
     const w = lb - la, pivot = new THREE.Group(); pivot.userData.noMerge = true; // ruchome — nie scalać
@@ -240,10 +241,14 @@ function addDoor(parent, { axis, c, a, b, y0 = 0, h = 2.2, kind = 'solid', swing
     }
     const hxl = dir > 0 ? lx1 - 0.09 : lx0 + 0.09; // klamka / uchwyt po stronie przeciwnej do zawiasu
     rbox(leaf, hxl - 0.015, hxl + 0.015, h * 0.42, h * 0.42 + (kind === 'glass' ? 0.6 : 0.03), -t / 2 - 0.05, t / 2 + 0.05, M.steel);
+    const hxp = dir > 0 ? lx0 : lx1; // zawiasy (3 szt.) po stronie obrotu + zamykacz w skrzydłach pełnych
+    for (const hy of [h * 0.1, h * 0.5, h * 0.9]) rbox(leaf, hxp - 0.013, hxp + 0.013, hy - 0.05, hy + 0.05, -t / 2 - 0.012, t / 2 + 0.012, M.steel);
+    if (kind !== 'glass') rbox(leaf, (lx0 + lx1) / 2 - 0.15, (lx0 + lx1) / 2 + 0.15, h - 0.1, h - 0.045, t / 2, t / 2 + 0.04, M.steel);
     if (axis === 'z') leaf.rotation.y = Math.PI / 2; // lokalne X -> wzdłuż z projektu (kierunek zapisany w geometrii)
     // kąt otwarcia: swing +1 = w stronę rosnącego z (axis x) lub rosnącego x (axis z)
     const open = axis === 'x' ? dir * swing * Math.PI / 2 * 0.92 : -dir * swing * Math.PI / 2 * 0.92;
     parent.add(pivot);
+    if (la === a) { if (axis === 'x') box(parent, a, b, 0, 0.012, c - 0.05, c + 0.05, M.steel, { cast: false }); else box(parent, c - 0.05, c + 0.05, 0, 0.012, a, b, M.steel, { cast: false }); } // próg
     const center = axis === 'x' ? { x: (a + b) / 2, z: c } : { x: c, z: (a + b) / 2 };
     doors.push({ pivot, open, angle: 0, center, y0 });
   }
@@ -287,7 +292,7 @@ Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, n
 sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03;
 scene.add(sun, sun.target);
 // temperatura barwowa światła wg pomieszczenia (K), wartości orientacyjne, dobrane na podstawie renderów
-const KELVIN = { gabinet_prezesa: 3000, recepcja: 3200, poczekalnia: 3000, sala_konferencyjna: 3500, kuchnia_jadalnia: 3800, lazienka: 4000, strefa_snu: 2500, strefa_rozrywki: 3000, relaks: 3000, administracja_hr: 3800, zaplecze: 4000, dzialy_wspolne: 3800 };
+const KELVIN = { gabinet_prezesa: 3200, recepcja: 3200, poczekalnia: 3000, sala_konferencyjna: 3500, kuchnia_jadalnia: 3800, lazienka: 4000, strefa_snu: 2500, strefa_rozrywki: 3000, relaks: 3000, administracja_hr: 3800, zaplecze: 4000, dzialy_wspolne: 3800 };
 function kelvinColor(k) { // przybliżenie Tannera Hellmana
   const t = k / 100; let r, g, b;
   r = t <= 66 ? 255 : 329.698727446 * Math.pow(t - 60, -0.1332047592);
@@ -295,8 +300,12 @@ function kelvinColor(k) { // przybliżenie Tannera Hellmana
   b = t >= 66 ? 255 : t <= 19 ? 0 : 138.5177312231 * Math.log(t - 10) - 305.0447927307;
   const c = v => Math.max(0, Math.min(255, v)) | 0; return (c(r) << 16) | (c(g) << 8) | c(b);
 }
+function kelvinAt(x, y, z) { // temperatura barwowa wg pomieszczenia, w którym leży źródło (po współrzędnych, nie po nazwie grupy)
+  const lvl = y > 3.4 ? 1 : 0, r = ROOMS.find(r => r.id !== 'open_space' && r.level === lvl && x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1);
+  return (r && KELVIN[r.id]) || 3800;
+}
 function warmLight(x, y, z, intensity = 14, dist = 9, parent = scene) {
-  const l = new THREE.PointLight(kelvinColor(KELVIN[parent.name] ?? (z < -8.67 ? 3200 : 3800)), intensity, dist, 2); l.position.copy(W(x, y, z)); parent.add(l); return l;
+  const l = new THREE.PointLight(kelvinColor(kelvinAt(x, y, z)), intensity, dist, 2); l.position.copy(W(x, y, z)); parent.add(l); return l;
 }
 function downlight(parent, x, y, z, r = 0.06) {
   const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.02, 20), M.lamp); m.position.copy(W(x, y, z)); parent.add(m);
@@ -408,6 +417,11 @@ for (const zt of HALL.trusses) {
   const xs = [-HX, -7.5, -5, -2.5, 0, 2.5, 5, 7.5, HX];
   for (const x of xs) B(x, yb, x, roofUnder(x), 0.1);
   for (let i = 0; i < xs.length - 1; i++) { const [xa, xb] = [xs[i], xs[i + 1]]; if (xa < 0) B(xa, yb, xb, roofUnder(xb), 0.09); else B(xa, roofUnder(xa), xb, yb, 0.09); }
+  // blachy węzłowe z łbami śrub (obie strony kratownicy)
+  for (const x of xs) for (const y of [yb, roofUnder(x)]) for (const sd of [-1, 1]) {
+    const zi = z + sd * w / 2; box(G.roof, x - 0.13, x + 0.13, y - 0.13, y + 0.13, Math.min(zi, zi + sd * 0.012), Math.max(zi, zi + sd * 0.012), M.steel, { cast: false });
+    for (const k of [-1, 1]) box(G.roof, x + k * 0.07 - 0.012, x + k * 0.07 + 0.012, y + k * 0.07 - 0.012, y + k * 0.07 + 0.012, Math.min(zi + sd * 0.012, zi + sd * 0.02), Math.max(zi + sd * 0.012, zi + sd * 0.02), M.steel, { cast: false });
+  }
   // słupy przy ścianach
   for (const s of [-1, 1]) box(G.structure, s * HX - 0.17, s * HX + 0.17, 0, EAVE, z - 0.15, z + 0.15, M.steel, { collide: true });
 }
@@ -446,12 +460,13 @@ box(G.mezz, -HX, HX, SB - 0.15, FY + 0.02, ZF - 0.04, ZF + 0.18, M.steel); // cz
 for (const x of [-4.8, 1.2, 4.2, 7.2]) box(G.mezz, x - 0.11, x + 0.11, 0, SB - 0.15, ZF + 0.0, ZF + 0.22, M.steel, { collide: true });
 // balustrady z siatki (axis 'x': wzdłuż x przy stałym z = c; 'z': wzdłuż z przy stałym x = c)
 function balustrade(axis, c, a, b) {
+  BAL_PLAN.push({ axis, c, a, b });
   const top = FY + MEZZ.railH, B = (p0, p1, y0, y1, q0, q1, m, o) => axis === 'x' ? box(G.mezz, p0, p1, y0, y1, q0, q1, m, o) : box(G.mezz, q0, q1, y0, y1, p0, p1, m, o);
   B(a, b, top - 0.05, top, c - 0.05, c + 0.05, M.steel);
   B(a, b, FY + 0.08, FY + 0.12, c - 0.03, c + 0.03, M.steel);
   B(a, b, FY + 0.12, top - 0.07, c - 0.005, c + 0.005, M.mesh, { cast: false });
   const n = Math.max(1, Math.round((b - a) / 1.25));
-  for (let i = 0; i <= n; i++) { const p = a + (b - a) * i / n; B(p - 0.03, p + 0.03, FY, top, c - 0.03, c + 0.03, M.steel); }
+  for (let i = 0; i <= n; i++) { const p = a + (b - a) * i / n; B(p - 0.03, p + 0.03, FY, top, c - 0.03, c + 0.03, M.steel); B(p - 0.07, p + 0.07, FY, FY + 0.012, c - 0.07, c + 0.07, M.steel, { cast: false }); B(p - 0.04, p + 0.04, top, top + 0.015, c - 0.04, c + 0.04, M.steel, { cast: false }); }
   if (axis === 'x') collider(a, b, c - 0.07, c + 0.07, FY, FY + 1.6); else collider(c - 0.07, c + 0.07, a, b, FY, FY + 1.6);
 }
 const WING = MEZZ.wing;
@@ -488,7 +503,7 @@ balustrade('x', ZF + 0.05, WING.x1, STAIRS.x0);
     upperCeilings.push(ceil, ceilTop);
     const cx = (r.x0 + r.x1) / 2;
     for (const dx of [-0.3, 0.3]) for (const dz of [-0.3, 0, 0.3]) downlight(g, cx + dx * (r.x1 - r.x0), RT - 0.135, (ZB + LEN) / 2 + dz * (LEN - ZB));
-    warmLight(cx, RT - 0.8, (ZB + LEN) / 2, 28, 10, g);
+    warmLight(cx, RT - 0.8, (ZB + LEN) / 2, r.id === 'gabinet_prezesa' ? 50 : r.id === 'sala_konferencyjna' ? 34 : 28, 10, g);
   }
   // ciemna dębowa podłoga w pomieszczeniach antresoli
   for (const r of upper) box(roomGroups[r.id], r.x0 + 0.08, r.x1 - 0.08, FY, FY + 0.008, ZB + 0.05, LEN, M.oak, { cast: false });
@@ -531,6 +546,9 @@ balustrade('x', ZF + 0.05, WING.x1, STAIRS.x0);
   for (let i = 0; i < steps; i++) {
     const top = (i + 1) * rise; const za = z0 + i * run;
     box(g, x0 + 0.06, x1 - 0.06, top - 0.04, top, za, za + run + 0.03, M.plate);
+    box(g, x0 + 0.06, x1 - 0.06, top - 0.012, top + 0.004, za + run - 0.04, za + run + 0.03, M.gasket, { cast: false }); // antypoślizgowa krawędź
+    for (const sx of [x0 + 0.06, x1 - 0.1]) box(g, sx, sx + 0.04, top - 0.09, top - 0.04, za + 0.04, za + run - 0.04, M.steel, { cast: false }); // kątownik mocujący do belki
+    for (const bx of [x0 + 0.11, x1 - 0.11]) for (const bz of [za + 0.05, za + run - 0.06]) box(g, bx - 0.012, bx + 0.012, top, top + 0.004, bz - 0.012, bz + 0.012, M.steel, { cast: false }); // śruby
   }
   const ang = Math.atan2(FY, z1 - z0), len = Math.hypot(FY, z1 - z0);
   for (const x of [x0 + 0.03, x1 - 0.03]) {
@@ -541,7 +559,7 @@ balustrade('x', ZF + 0.05, WING.x1, STAIRS.x0);
   const rail = (x, hgt, thick) => { const r = new THREE.Mesh(new THREE.BoxGeometry(thick, thick, len + 0.3), M.steel); r.position.copy(W(x, FY / 2 + hgt, (z0 + z1) / 2)); r.rotation.x = ang; g.add(r); };
   rail(x0, MEZZ.railH, 0.05); rail(x0, 0.5, 0.03); rail(x1 + 0.02, 0.9, 0.04);
   const yAt = z => Math.max(0, Math.min(FY, (z - z0) / (z1 - z0) * FY));
-  for (let i = 0; i <= 4; i++) { const z = z0 + 0.1 + (z1 - z0 - 0.2) * i / 4; box(g, x0 - 0.03, x0 + 0.03, yAt(z), yAt(z) + MEZZ.railH, z - 0.03, z + 0.03, M.steel); }
+  for (let i = 0; i <= 4; i++) { const z = z0 + 0.1 + (z1 - z0 - 0.2) * i / 4; box(g, x0 - 0.03, x0 + 0.03, yAt(z), yAt(z) + MEZZ.railH, z - 0.03, z + 0.03, M.steel); box(g, x0 - 0.05, x0 + 0.05, yAt(z), yAt(z) + 0.012, z - 0.05, z + 0.05, M.steel, { cast: false }); box(g, x0 - 0.04, x0 + 0.04, yAt(z) + MEZZ.railH, yAt(z) + MEZZ.railH + 0.015, z - 0.04, z + 0.04, M.steel, { cast: false }); }
   // siatka (równoległobok)
   const q = new THREE.BufferGeometry();
   const P = [W(x0, 0.1, z0), W(x0, FY + 0.1, z1), W(x0, FY + MEZZ.railH - 0.06, z1), W(x0, MEZZ.railH - 0.06, z0)];
@@ -570,7 +588,7 @@ const BX0 = GROUND_BLOCK.x0, BX1 = GROUND_BLOCK.x1, BH = GROUND_BLOCK.h;
   box(g, BX0, BX1, 0.012, BH, rel.z1 - 0.1, rel.z1 - 0.06, M.wood);
   box(g, BX0, BX0 + 0.05, 0.012, BH, 0.2, rel.z1 - 0.06, M.wood);
   for (const z of [1.5, 3, 4.5]) for (const x of [-8.6, -6.2]) downlight(G.ceilings, x, BH - 0.015, z);
-  warmLight(-7.4, 2.5, 3, 12, 7, g);
+  warmLight(-7.4, 2.5, 3, 17, 7, g);
 }
 {
   // łazienka z wydzielonymi kabinami
@@ -594,7 +612,7 @@ const BX0 = GROUND_BLOCK.x0, BX1 = GROUND_BLOCK.x1, BH = GROUND_BLOCK.h;
   box(g, -8.02, -5.38, 1.08, 1.1, r.z1 - 0.075, r.z1 - 0.06, MLED, { cast: false });
   box(G.ceilings, BX0, BX1 + 0.04, BH, BH + 0.1, r.z0, r.z1, M.concrete);
   for (const z of [7, 8.4, 9.8]) for (const x of [-9.2, -6.6]) downlight(G.ceilings, x, BH - 0.015, z);
-  warmLight(-7.4, 2.6, 8.4, 16, 7, g);
+  warmLight(-7.4, 2.6, 8.4, 40, 7, g);
 }
 {
   // strefa snu: przedsionek + ścianka prywatności + 8 kapsuł
@@ -670,10 +688,7 @@ const BX0 = GROUND_BLOCK.x0, BX1 = GROUND_BLOCK.x1, BH = GROUND_BLOCK.h;
     downlight(G.ceilings, cx, 2.49, (zf + zb) / 2, 0.07);
     if (r.booth === 4) for (const dx of [-0.8, 0.8]) downlight(G.ceilings, cx + dx, 2.49, (zf + zb) / 2, 0.06);
   }
-  warmLight(-2.55, 2.3, 18.6, 10, 6, roomGroups.boks_1os_02);
-  warmLight(-0.3, 2.3, 18.6, 8, 5, roomGroups.boks_1os_03);
-  warmLight(2.7, 2.3, 18.6, 8, 5, roomGroups.boks_4os_01);
-  warmLight(5.7, 2.3, 18.6, 8, 5, roomGroups.boks_4os_02);
+  for (const r of ROOMS.filter(r => r.booth)) warmLight((r.x0 + r.x1) / 2, 2.3, 18.6, r.booth === 4 ? 12 : 9, r.booth === 4 ? 6.5 : 5, roomGroups[r.id]); // każdy boks ma własne źródło w osi (V22 pomijał nr 1 i 4)
 
   // kuchnia z jadalnią — otwarta wnęka z drewnem
   const k = room('kuchnia_jadalnia'), g = roomGroups.kuchnia_jadalnia;
@@ -866,16 +881,45 @@ function buildItemRegistry() {
     ITEMS.set(d.id, { id: d.id, type: d.type, room: d.room, company: d.company ?? null, level: d.level, group: g, box: new THREE.Box3().setFromObject(g), data: d });
   }
 }
+// Wybór obiektu promieniem: najpierw obrysy (Box3) meble, potem sprawdzenie zasłonięcia przez nieprzezroczystą architekturę
+// (ściany, stropy, konstrukcja) – szyby (materiały transparent) nie zasłaniają. Niewidoczne grupy są pomijane.
+const occRay = new THREE.Raycaster();
+function occluderMeshes() {
+  const out = [];
+  for (const g of [G.building, G.rooms, G.ceilings]) {
+    if (!g) continue;
+    g.traverse(o => { if (o.isMesh && o.visible && !o.isInstancedMesh && o.material && !o.material.transparent && o.material.opacity >= 1) { let v = true; for (let p = o; p; p = p.parent) if (!p.visible) { v = false; break; } if (v) out.push(o); } });
+  }
+  return out;
+}
 function pickItem(ray) {
-  const hit = new THREE.Vector3(); let best = null, bd = Infinity;
+  const cand = [], hit = new THREE.Vector3();
   for (const it of ITEMS.values()) {
     if (!it.group.visible || !G.furniture.visible) continue;
-    if (ray.intersectBox(it.box, hit)) { const d = hit.distanceTo(ray.origin); if (d < bd) { bd = d; best = it; } }
+    if (ray.intersectBox(it.box, hit)) cand.push([hit.distanceTo(ray.origin), it]);
   }
-  return best && { id: best.id, type: best.type, room: best.room, company: best.company, distance: bd };
+  if (!cand.length) return null;
+  cand.sort((a, b) => a[0] - b[0]);
+  const occ = occluderMeshes(); occRay.set(ray.origin, ray.direction); occRay.near = 0;
+  for (const [d, it] of cand) {
+    occRay.far = d - 0.02; const blocked = occ.length && occRay.intersectObjects(occ, false).length > 0;
+    if (!blocked) return { id: it.id, type: it.type, room: it.room, company: it.company, distance: d };
+  }
+  return null;
+}
+// Zmiana pozycji w rejestrze: aktualizuje dane i obrys wyboru. UWAGA: siatki po mergeStatic() są scalone,
+// więc sam model 3D się nie przesuwa – zmianę pozycji w widoku robi się w furniture.js i przeładowaniem.
+function setItemPose(id, { x, z, rot } = {}) {
+  const it = ITEMS.get(id); if (!it) return false;
+  const c = it.box.getCenter(new THREE.Vector3()), sz = it.box.getSize(new THREE.Vector3()), d = it.data;
+  const nx = Number.isFinite(x) ? x : d.x, nz = Number.isFinite(z) ? z : d.z, nr = Number.isFinite(rot) ? rot : (d.rot ?? 0);
+  const dq = (((nr - (d.rot ?? 0)) % 180) + 180) % 180 === 90;
+  const cx = c.x + (nx - d.x), cz = c.z - (nz - d.z), w = dq ? sz.z : sz.x, dd = dq ? sz.x : sz.z;
+  it.box.set(new THREE.Vector3(cx - w / 2, it.box.min.y, cz - dd / 2), new THREE.Vector3(cx + w / 2, it.box.max.y, cz + dd / 2));
+  d.x = nx; d.z = nz; d.rot = nr; it.stale = true; return true;
 }
 buildItemRegistry();
-mergeStatic();
+if (!/nomerge/.test(location.hash)) mergeStatic(); // #nomerge: diagnostyka (profil trójkątów per typ)
 
 // ================================================================ STEROWANIE
 const player = { x: START_VIEW.x, z: START_VIEW.z, feet: 0, yaw: 0, pitch: 0 };
@@ -1137,4 +1181,4 @@ document.body.classList.add('ready');
 requestAnimationFrame(frame);
 
 // API do konsoli i testów
-window.biuro = { ITEMS, pickItem, G, orbit, gtao, composer, scene, camera, ROOMS, CAPSULES, colliders, player, step, floorAt, blocked, addFurniture, VIEWS, setVisibility, renderer, doors };
+window.biuro = { ITEMS, pickItem, setItemPose, makeRay: (origin, direction) => new THREE.Ray(origin, direction), G, orbit, gtao, composer, scene, camera, ROOMS, CAPSULES, colliders, player, step, floorAt, blocked, addFurniture, VIEWS, setVisibility, renderer, doors };

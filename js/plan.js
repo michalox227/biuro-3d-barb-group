@@ -1,7 +1,7 @@
 // ============================================================================
 //  RZUT ARCHITEKTONICZNY — nakładka SVG z opisami stref
 // ============================================================================
-import { HALL, MEZZ, ROOMS, SLEEP, CAPSULES } from './layout.js';
+import { HALL, MEZZ, STAIRS, ROOMS, SLEEP, CAPSULES, DOOR_PLAN, BAL_PLAN } from './layout.js';
 import { FURNITURE } from './furniture.js';
 
 const PAD = 2;
@@ -103,14 +103,14 @@ function buildSVG(level) {
     // GOS zone indicator
     svg += `<text x="${tx(-2)}" y="${tz(12)}" text-anchor="middle" fill="${COLORS.GOS.text}" font-size="11" font-weight="bold" opacity="0.4">GO ON [OFF] SHORE</text>`;
 
-    svg += footprints(0);
+    svg += footprints(0) + architecture(0);
 
     // entrance marker
     svg += `<polygon points="${tx(-1.5)},${tz(HALL.front - 0.5)} ${tx(0)},${tz(HALL.front - 1.8)} ${tx(1.5)},${tz(HALL.front - 0.5)}" fill="none" stroke="#ffd84a" stroke-width="1.5"/>`;
     svg += `<text x="${tx(0)}" y="${tz(HALL.front - 2.2)}" text-anchor="middle" fill="#ffd84a" font-size="10" font-weight="bold">WEJŚCIE GŁÓWNE</text>`;
   }
 
-  if (level === 1) svg += footprints(1);
+  if (level === 1) svg += footprints(1) + architecture(1);
 
   // dimension lines
   const dimY = level === 0 ? tz(HALL.front) + 18 : tz(17) + 18;
@@ -135,6 +135,32 @@ function buildSVG(level) {
   // brak strzałki północy: orientacja geograficzna hali nie jest zdefiniowana w modelu
 
   return svg;
+}
+
+// Drzwi (skrzydło + łuk otwarcia), schody (stopnie + strzałka) i balustrady – z tych samych danych, z których buduje się model.
+function architecture(level) {
+  let o = '';
+  for (const d of DOOR_PLAN) {
+    if (d.level !== level) continue;
+    const n = d.double ? 2 : 1, w = (d.b - d.a) / n, sg = d.swing >= 0 ? 1 : -1;
+    for (let k = 0; k < n; k++) {
+      const hinge = d.a + (d.double && k === 1 ? 2 * w : 0) + (d.double && k === 1 ? -w : 0), la = d.a + k * w, lb = la + w, hx = d.double && k === 1 ? lb : la, ex = d.double && k === 1 ? la : lb;
+      const P = (u, v) => d.axis === 'x' ? [tx(u), tz(d.c + v)] : [tx(d.c + v), tz(u)]; // u wzdłuż drzwi, v w głąb (stronę otwarcia)
+      const [x0, y0] = P(hx, 0), [x1, y1] = P(hx, sg * w), [x2, y2] = P(ex, 0);
+      o += `<path d="M${x0.toFixed(1)} ${y0.toFixed(1)} L${x1.toFixed(1)} ${y1.toFixed(1)} A${(w * SCALE).toFixed(1)} ${(w * SCALE).toFixed(1)} 0 0 ${(d.axis === 'x' ? (hx === la ? (sg > 0 ? 0 : 1) : (sg > 0 ? 1 : 0)) : (hx === la ? (sg > 0 ? 1 : 0) : (sg > 0 ? 0 : 1)))} ${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="#d9d3c3" stroke-width="0.7" opacity="0.75"/>`;
+    }
+  }
+  if (level === 0) { // schody: obrys, linie stopni, strzałka w górę
+    const { x0, x1, z0, z1, steps } = STAIRS;
+    o += `<rect x="${tx(x0)}" y="${tz(z1)}" width="${(x1 - x0) * SCALE}" height="${(z1 - z0) * SCALE}" fill="#3a3a3a" fill-opacity="0.5" stroke="#d9d3c3" stroke-width="0.8"/>`;
+    for (let i = 1; i < steps; i++) { const z = z0 + (z1 - z0) * i / steps; o += `<line x1="${tx(x0)}" y1="${tz(z)}" x2="${tx(x1)}" y2="${tz(z)}" stroke="#d9d3c3" stroke-width="0.4" opacity="0.7"/>`; }
+    const cx = tx((x0 + x1) / 2); o += `<line x1="${cx}" y1="${tz(z0 + 0.3)}" x2="${cx}" y2="${tz(z1 - 0.4)}" stroke="#ffd84a" stroke-width="1" marker-end="url(#arr)"/><text x="${cx}" y="${tz(z0) + 11}" text-anchor="middle" fill="#ffd84a" font-size="8">W GÓRĘ</text>`;
+  }
+  if (level === 1) for (const b of BAL_PLAN) { // balustrady krawędzi antresoli
+    const [xa, za, xb, zb] = b.axis === 'x' ? [b.a, b.c, b.b, b.c] : [b.c, b.a, b.c, b.b];
+    o += `<line x1="${tx(xa)}" y1="${tz(za)}" x2="${tx(xb)}" y2="${tz(zb)}" stroke="#e9b949" stroke-width="2" stroke-dasharray="5 2"/>`;
+  }
+  return o;
 }
 
 // Obrysy mebli (pozycja, wymiary, obrót, typ, pomieszczenie) zamiast kropek; front zaznaczony kreską.
@@ -172,7 +198,7 @@ function buildLegend(level) {
       <td class="ld">${[tag, desc].filter(Boolean).join(' · ')}</td>
     </tr>`;
   }
-  html += '</table><p class="plan-note" style="font-size:11px;opacity:.65;margin-top:8px">Powierzchnie są orientacyjne (geometria prostokątów w modelu), nie są certyfikowane. Obrysy mebli: prostokąt = wymiary w ×d, biała kreska = front. Kierunki świata nie są zdefiniowane.</p>';
+  html += '</table><p class="plan-note" style="font-size:11px;opacity:.65;margin-top:8px">Powierzchnie są orientacyjne (geometria prostokątów w modelu), nie są certyfikowane. Obrysy mebli: prostokąt = wymiary w ×d, biała kreska = front. Drzwi: skrzydło i łuk otwarcia (schematycznie), schody ze strzałką, żółta przerywana linia = balustrada. Kierunki świata nie są zdefiniowane.</p>';
   return html;
 }
 

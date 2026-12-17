@@ -128,8 +128,11 @@ function rugMat(seed, tone) {
 // ---------------------------------------------------------------- prymitywy
 const B = (g, x0, x1, y0, y1, z0, z1, m) => C.rbox(g, x0, x1, y0, y1, z0, z1, m);
 // zaokrąglony prostopadłościan (bardziej realistyczne krawędzie tapicerki, blatów)
+// segmenty dobrane do promienia zaokrąglenia: małe promienie (≤2 cm) nie wymagają gładkich narożników (3 seg = 588 trójkątów, 1 seg = 108)
+const RB_CACHE = new Map();
+function RB_GEO(w, h, d, r) { const seg = r <= 0.02 ? 1 : r <= 0.05 ? 2 : 3, k = [w, h, d, r].map(v => v.toFixed(4)).join('_'); if (!RB_CACHE.has(k)) RB_CACHE.set(k, new RoundedBoxGeometry(w, h, d, seg, r)); return RB_CACHE.get(k); }
 function RB(g, x0, x1, y0, y1, z0, z1, m, r = 0.03) {
-  const o = new THREE.Mesh(new RoundedBoxGeometry(x1 - x0, y1 - y0, z1 - z0, 3, r), m);
+  const o = new THREE.Mesh(RB_GEO(x1 - x0, y1 - y0, z1 - z0, r), m);
   o.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); o.castShadow = o.receiveShadow = true; g.add(o); return o;
 }
 function cyl(g, r0, r1, h, x, y, z, m, seg = 16, rotX = 0, rotZ = 0) {
@@ -153,6 +156,9 @@ function desk(g, w, d, h, top = MAT.walnut()) {
     B(g, x - 0.025, x + 0.025, h - 0.09, h - 0.035, -d / 2 + 0.05, d / 2 - 0.05, MAT.black());
   }
   B(g, -w / 2 + 0.1, w / 2 - 0.1, h - 0.35, h - 0.05, -d / 2 + 0.04, -d / 2 + 0.06, MAT.black());
+  B(g, -w / 2 + 0.25, w / 2 - 0.25, h - 0.115, h - 0.095, -d / 2 + 0.08, -d / 2 + 0.2, MAT.mesh()); // kanał kablowy pod blatem (siatka)
+  cyl(g, 0.03, 0.03, 0.004, w / 2 - 0.14, h + 0.002, -d / 2 + 0.09, MAT.black(), 10); // przelotka kablowa w blacie
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) cyl(g, 0.016, 0.016, 0.012, sx * (w / 2 - 0.08), 0.006, sz * (d / 2 - 0.075), MAT.matte(), 6); // stopki poziomujące
 }
 function officeChair(g, x, z, rotY, exec = false) {
   const c = new THREE.Group(); c.position.set(x, 0, z); c.rotation.y = rotY; g.add(c);
@@ -160,6 +166,8 @@ function officeChair(g, x, z, rotY, exec = false) {
   cyl(c, 0.025, 0.03, 0.36, 0, 0.27, 0, MAT.chrome());
   const seatM = exec ? MAT.leatherPlain() : MAT.cognac();
   RB(c, -0.26, 0.26, 0.43, 0.52, -0.24, 0.27, seatM, 0.04);
+  B(c, -0.1, 0.1, 0.4, 0.43, -0.12, 0.1, MAT.black()); cyl(c, 0.006, 0.006, 0.14, 0.14, 0.41, 0.0, MAT.black(), 5, 0, Math.PI / 2); // mechanizm kołyski + dźwignia
+  B(c, -0.003, 0.003, 0.62, exec ? 1.2 : 1.08, -0.245, -0.238, MAT.black()); // szew oparcia
   RB(c, -0.24, 0.24, exec ? 0.58 : 0.6, exec ? 1.25 : 1.12, -0.31, -0.24, exec ? MAT.leatherPlain() : MAT.mesh(), exec ? 0.05 : 0.03);
   B(c, -0.25, 0.25, exec ? 0.55 : 0.58, exec ? 1.27 : 1.14, -0.31, -0.29, MAT.black());
   for (const sx of [-1, 1]) { B(c, sx * 0.27 - 0.02, sx * 0.27 + 0.02, 0.52, 0.7, -0.15, 0.1, MAT.black()); B(c, sx * 0.27 - 0.035, sx * 0.27 + 0.035, 0.7, 0.72, -0.18, 0.15, MAT.black()); }
@@ -167,6 +175,7 @@ function officeChair(g, x, z, rotY, exec = false) {
 function diningChair(g, x, z, rotY) {
   const c = new THREE.Group(); c.position.set(x, 0, z); c.rotation.y = rotY; g.add(c);
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) B(c, sx * 0.2 - 0.015, sx * 0.2 + 0.015, 0, 0.45, sz * 0.2 - 0.015, sz * 0.2 + 0.015, MAT.black());
+  for (const sz of [-1, 1]) B(c, -0.2, 0.2, 0.18, 0.2, sz * 0.2 - 0.008, sz * 0.2 + 0.008, MAT.black()); // poprzeczki
   RB(c, -0.23, 0.23, 0.43, 0.5, -0.23, 0.23, MAT.leatherPlain(), 0.025);
   RB(c, -0.22, 0.22, 0.55, 0.86, -0.245, -0.195, MAT.leatherPlain(), 0.02);
   for (const sx of [-1, 1]) B(c, sx * 0.2 - 0.012, sx * 0.2 + 0.012, 0.45, 0.86, -0.23, -0.2, MAT.black());
@@ -204,7 +213,7 @@ function tufting(g, x0, x1, y0, y1, z) { // pikowanie oparcia: guziki w układzi
   const bm = MAT.brass();
   for (let j = 0; j < rows; j++) for (let i = 0; i < nx + (j % 2 ? -1 : 0); i++) {
     const x = x0 + (x1 - x0) * (i + (j % 2 ? 0.5 : 0) + (j % 2 ? 0 : 0)) / Math.max(1, nx - 1), y = y0 + (y1 - y0) * (j + 0.5) / rows;
-    const b = new THREE.Mesh(new THREE.SphereGeometry(0.011, 6, 4), bm); b.position.set(x, y, z); g.add(b);
+    const b = new THREE.Mesh(new THREE.SphereGeometry(0.011, 6, 4), bm); b.position.set(x, y, z); b.userData.detail = true; g.add(b);
   }
   for (let j = 1; j < rows; j++) { const y = y0 + (y1 - y0) * j / rows; const l = B(g, x0, x1, y - 0.003, y + 0.003, z - 0.006, z - 0.002, MAT.black()); l.castShadow = false; }
 }
@@ -359,6 +368,7 @@ function hardHat(g, d, x, y, z, rotY = 0) {
   const dome = new THREE.Mesh(new THREE.SphereGeometry(d / 2, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), YELLOW()); dome.scale.set(1, 0.85, 1.18); dome.position.y = d * 0.04; dome.castShadow = true; h.add(dome);
   const brim = new THREE.Mesh(new THREE.CylinderGeometry(d * 0.56, d * 0.58, d * 0.035, 32), YELLOW()); brim.scale.z = 1.25; brim.position.set(0, d * 0.04, d * 0.08); brim.castShadow = true; h.add(brim);
   const ridge = new THREE.Mesh(new THREE.BoxGeometry(d * 0.12, d * 0.08, d * 1.0), YELLOW()); ridge.position.y = d * 0.43; h.add(ridge);
+  const plate = new THREE.Mesh(new THREE.BoxGeometry(d * 0.22, d * 0.14, d * 0.01), MAT.black()); plate.position.set(0, d * 0.22, d * 0.56); plate.rotation.x = -0.25; h.add(plate);
   const band = new THREE.Mesh(new THREE.CylinderGeometry(d * 0.5, d * 0.5, d * 0.05, 32, 1, true), MAT.black()); band.scale.z = 1.18; band.position.y = d * 0.08; h.add(band);
   return h;
 }
@@ -600,10 +610,10 @@ const BUILDERS = {
     const cols = f.monitors ?? 2, rows = f.rows ?? 1;
     if (cols > 0) monitors(g, cols, rows, f.d, h, f.monitorSize ?? (rows > 1 ? 0.56 : 0.6), f.seed ?? 1, f.screens);
     RB(g, -0.22, 0.22, h, h + 0.02, f.d / 2 - 0.3, f.d / 2 - 0.15, MAT.black(), 0.008); // klawiatura
-    const kb = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.125), KEYS_MAT()); kb.rotation.x = -Math.PI / 2; kb.position.set(0, h + 0.0215, f.d / 2 - 0.2225); g.add(kb); // klawisze (tekstura)
+    const kb = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.125), KEYS_MAT()); kb.rotation.x = -Math.PI / 2; kb.position.set(0, h + 0.0215, f.d / 2 - 0.2225); kb.userData.detail = true; g.add(kb); // klawisze (tekstura)
     RB(g, 0.27, 0.32, h, h + 0.028, f.d / 2 - 0.25, f.d / 2 - 0.17, MAT.black(), 0.02); // mysz
     { const cp = new THREE.CatmullRomCurve3([new THREE.Vector3(0, h - 0.02, -f.d / 2 + 0.05), new THREE.Vector3(0.05, h - 0.3, -f.d / 2 + 0.06), new THREE.Vector3(0.08, 0.02, -f.d / 2 + 0.12), new THREE.Vector3(0.3, 0.01, -f.d / 2 + 0.3)]);
-      const cb = new THREE.Mesh(new THREE.TubeGeometry(cp, 10, 0.012, 4), MAT.black()); cb.castShadow = false; g.add(cb); } // wiązka kabli do podłogi
+      const cb = new THREE.Mesh(new THREE.TubeGeometry(cp, 10, 0.012, 4), MAT.black()); cb.castShadow = false; cb.userData.detail = true; g.add(cb); } // wiązka kabli do podłogi
     accessories(g, f, h);
     if (f.chair !== false) officeChair(g, 0, f.d / 2 + 0.38, Math.PI, f.exec);
   },
@@ -665,7 +675,6 @@ const BUILDERS = {
     B(g, -s * 0.38, s * 0.38, y + s * 0.35, y + s * 0.42, -s * 0.38, s * 0.38, MAT.matte());
     B(g, -s * 0.36, s * 0.1, y + s * 0.42, y + s * 0.56, -s * 0.36, s * 0.05, MAT.ceramic());
     const heli = cyl(g, s * 0.2, s * 0.2, s * 0.02, -s * 0.13, y + s * 0.57, -s * 0.15, mat('heli', () => new THREE.MeshStandardMaterial({ color: 0x2c6e3f, roughness: 0.7 })), 24);
-    const der = new THREE.Mesh(new THREE.CylinderGeometry(s * 0.03, s * 0.12, s * 0.6, 4, 1, true), mat('derrick', () => new THREE.MeshStandardMaterial({ color: 0xd8d2c4, roughness: 0.6, wireframe: true }))); der.position.set(s * 0.2, y + s * 0.72, s * 0.18); der.rotation.y = Math.PI / 4; g.add(der);
     cyl(g, s * 0.012, s * 0.012, s * 0.3, -s * 0.33, y + s * 0.7, s * 0.3, mat('flare', () => new THREE.MeshStandardMaterial({ color: 0xff6a2b, emissive: 0xff6a2b, emissiveIntensity: 0.6 })), 6);
   },
   sign: (g, f) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(f.w, f.h), signMat(f.text, f.sub, f.accent ?? '#e9b949', { icon: f.icon, size: f.textSize, subSize: f.subSize })); p.position.set(0, f.h / 2, 0.012); g.add(p); B(g, -f.w / 2, f.w / 2, 0, f.h, -0.01, 0.01, MAT.black()); },
@@ -876,6 +885,61 @@ const BUILDERS = {
   binders: (g, f) => { const r = R(f.seed ?? 7); const n = Math.floor((f.w ?? 1) / 0.065); const cols = [0x203a5c, 0x5a1f1f, 0x2c2c2c, 0x3d4a2a, 0x6b5a3a]; for (let i = 0; i < n; i++) { const x = -(f.w ?? 1) / 2 + i * 0.065 + 0.03; const h = 0.3 + r() * 0.02; B(g, x - 0.028, x + 0.028, 0, h, -0.14, 0.14, mat('bnd' + (i % 5), () => new THREE.MeshStandardMaterial({ color: cols[i % 5], roughness: 0.6 }))); B(g, x - 0.012, x + 0.012, h * 0.6, h * 0.85, 0.14, 0.145, MAT.ceramic()); } },
   server_rack: (g, f) => { B(g, -f.w / 2, f.w / 2, 0, f.h, -f.d / 2, f.d / 2, MAT.black()); for (let y = 0.2; y < f.h - 0.2; y += 0.09) { B(g, -f.w / 2 + 0.05, f.w / 2 - 0.05, y, y + 0.07, f.d / 2, f.d / 2 + 0.003, MAT.matte()); B(g, f.w / 2 - 0.12, f.w / 2 - 0.1, y + 0.03, y + 0.045, f.d / 2 + 0.003, f.d / 2 + 0.006, MAT.led()); } },
 };
+
+// ---------------------------------------------------------------- V23: dodatkowe detale istniejących typów (bez zmiany obrysów)
+const more = (t, fn) => { const o = BUILDERS[t]; BUILDERS[t] = (g, f) => { o(g, f); fn(g, f); }; };
+const RAILM = () => mat('railv23', () => new THREE.MeshStandardMaterial({ color: 0x1b1c1e, roughness: 0.5, metalness: 0.7 }));
+BUILDERS.server_rack = (g, f) => { // szafa rack 19": rama, drzwi perforowane, serwery 1U/2U z kieszeniami dysków, panel krosowy, listwa PDU, wiązki
+  const { w, d, h } = f, hw = w / 2, hd = d / 2;
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) B(g, sx * (hw - 0.02) - 0.02, sx * (hw - 0.02) + 0.02, 0, h, sz * (hd - 0.02) - 0.02, sz * (hd - 0.02) + 0.02, MAT.black()); // słupki
+  B(g, -hw, hw, h - 0.03, h, -hd, hd, MAT.black()); B(g, -hw, hw, 0.0, 0.08, -hd, hd, MAT.black()); // dach i cokół
+  for (const sx of [-1, 1]) B(g, sx * hw - 0.005, sx * hw + 0.005, 0.08, h - 0.03, -hd, hd, MAT.matte()); B(g, -hw, hw, 0.08, h - 0.03, -hd - 0.0, -hd + 0.01, MAT.matte()); // boki i tył
+  const units = Math.floor((h - 0.3) / 0.045); let u = 0;
+  const slotM = mat('srvFace', () => new THREE.MeshStandardMaterial({ color: 0x2b2d31, roughness: 0.5, metalness: 0.5 }));
+  while (u < units - 1) { const n = (u % 7 === 3) ? 2 : 1, y0 = 0.14 + u * 0.045, y1 = y0 + n * 0.045 - 0.004;
+    B(g, -hw + 0.06, hw - 0.06, y0, y1, hd - 0.1, hd - 0.04, slotM);
+    for (let k = 0; k < 4 * n; k++) B(g, -hw + 0.08 + k * 0.045, -hw + 0.1 + k * 0.045, y0 + 0.004, y1 - 0.004, hd - 0.04, hd - 0.036, MAT.matte()); // kieszenie dysków
+    B(g, hw - 0.1, hw - 0.085, y0 + 0.01, y0 + 0.02, hd - 0.04, hd - 0.036, (u % 3) ? MAT.led() : MAT.glow());
+    u += n; }
+  B(g, hw - 0.075, hw - 0.055, 0.12, h - 0.1, -hd + 0.03, -hd + 0.07, MAT.black()); // listwa PDU
+  const cb = new THREE.CatmullRomCurve3([new THREE.Vector3(hw - 0.1, h - 0.03, -hd + 0.1), new THREE.Vector3(hw - 0.12, h * 0.6, -hd + 0.08), new THREE.Vector3(hw - 0.1, 0.1, -hd + 0.1)]);
+  g.add(new THREE.Mesh(new THREE.TubeGeometry(cb, 8, 0.015, 5), mat('cableBlue', () => new THREE.MeshStandardMaterial({ color: 0x1b4a8c, roughness: 0.6 }))));
+  // drzwi przednie: ramka + perforowana siatka (przezroczysta)
+  const door = B(g, -hw + 0.03, hw - 0.03, 0.09, h - 0.04, hd - 0.012, hd - 0.004, MAT.mesh()); door.castShadow = false;
+  B(g, hw - 0.05, hw - 0.04, h * 0.45, h * 0.55, hd - 0.004, hd + 0.01, MAT.chrome()); // uchwyt drzwi
+};
+more('rug', (g, f) => { // obszycie (pas kontrastowy 4 cm od krawędzi) + frędzle na krótszych bokach
+  const m = MAT.black(), t = 0.012; const b = (x0, x1, z0, z1) => { const o = B(g, x0, x1, 0.0145, 0.0165, z0, z1, m); o.castShadow = false; };
+  b(-f.w / 2 + 0.04, f.w / 2 - 0.04, -f.d / 2 + 0.04, -f.d / 2 + 0.04 + t); b(-f.w / 2 + 0.04, f.w / 2 - 0.04, f.d / 2 - 0.04 - t, f.d / 2 - 0.04);
+  b(-f.w / 2 + 0.04, -f.w / 2 + 0.04 + t, -f.d / 2 + 0.04, f.d / 2 - 0.04); b(f.w / 2 - 0.04 - t, f.w / 2 - 0.04, -f.d / 2 + 0.04, f.d / 2 - 0.04);
+  const fr = mat('fringe', () => new THREE.MeshStandardMaterial({ color: 0xcfc6b0, roughness: 1 })); const sh = f.w >= f.d;
+  for (const sg of [-1, 1]) { const o = sh ? B(g, -f.w / 2 + 0.03, f.w / 2 - 0.03, 0.001, 0.008, sg * (f.d / 2 + 0.012) - 0.012, sg * (f.d / 2 + 0.012) + 0.012, fr) : B(g, sg * (f.w / 2 + 0.012) - 0.012, sg * (f.w / 2 + 0.012) + 0.012, 0.001, 0.008, -f.d / 2 + 0.03, f.d / 2 - 0.03, fr); o.castShadow = false; }
+});
+more('floor_lamp', (g, f) => { const h = f.h ?? 1.6; const c = cyl(g, 0.004, 0.004, 0.9, 0.0, h * 0.25, 0.012, MAT.black(), 4); c.position.set(0.012, 0.45 + 0.02, 0); cyl(g, 0.012, 0.012, 0.04, 0.0, h * 0.62, 0.0, MAT.black(), 8); }); // przewód + włącznik
+more('pendant', (g, f) => { const top = f.ceiling ?? 3.0, n = f.count ?? 1, w = f.w ?? 0.4;
+  for (let i = 0; i < n; i++) { const x = n > 1 ? -w / 2 + w * (i + 0.5) / n : 0; cyl(g, 0.045, 0.045, 0.02, x, top - 0.01, 0, MAT.black(), 12); const b = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 6), MAT.glow()); b.position.set(x, (f.hang ?? 2.0) + 0.08, 0); g.add(b); } }); // rozeta sufitowa + żarówka
+more('bin', (g) => { cyl(g, 0.155, 0.155, 0.02, 0, 0.505, 0, MAT.chrome(), 16); cyl(g, 0.01, 0.01, 0.12, 0, 0.03, 0.14, MAT.black(), 5, Math.PI / 2); B(g, -0.03, 0.03, 0.0, 0.015, 0.12, 0.2, MAT.black()); });
+more('soap', (g) => { B(g, -0.045, 0.045, -0.005, 0.0, -0.035, 0.04, MAT.black()); });
+more('sconce', (g) => { for (const sy of [-1, 1]) cyl(g, 0.006, 0.006, 0.006, 0, sy * 0.09, -0.003, MAT.chrome(), 6, Math.PI / 2); });
+more('fridge', (g, f) => { for (const sx of [-1, 1]) B(g, sx * 0.05 - 0.004, sx * 0.05 + 0.004, f.h * 0.1, f.h * 0.35, f.d / 2 + 0.01, f.d / 2 + 0.03, MAT.chrome()); B(g, -f.w / 2 + 0.05, f.w / 2 - 0.05, f.h - 0.008, f.h, -f.d / 2 + 0.05, -f.d / 2 + 0.1, MAT.black()); });
+more('microwave', (g) => { B(g, 0.1, 0.112, 0.06, 0.24, 0.19, 0.215, MAT.chrome()); for (const sx of [-1, 1]) cyl(g, 0.012, 0.012, 0.01, sx * 0.2, -0.003, 0.14, MAT.black(), 6); });
+more('espresso', (g) => { B(g, -0.14, 0.14, 0.055, 0.062, -0.18, 0.18, MAT.chrome()); for (const sx of [-1, 1]) { cyl(g, 0.01, 0.01, 0.08, sx * 0.1, 0.34, 0.15, MAT.black(), 6, Math.PI / 2); } });
+more('water_cooler', (g) => { cyl(g, 0.012, 0.012, 0.03, -0.04, 0.78, 0.18, mat('tapRed', () => new THREE.MeshStandardMaterial({ color: 0xc23030, roughness: 0.5 })), 8, Math.PI / 2); cyl(g, 0.012, 0.012, 0.03, 0.04, 0.78, 0.18, mat('tapBlue', () => new THREE.MeshStandardMaterial({ color: 0x2f6fc2, roughness: 0.5 })), 8, Math.PI / 2); B(g, -0.1, 0.1, 0.6, 0.62, 0.12, 0.2, MAT.chrome()); });
+more('reception', (g, f) => { const hw = f.w / 2, hd = f.d / 2; cyl(g, 0.02, 0.02, f.w - 0.2, 0, 0.12, hd + 0.04, MAT.brass(), 8, 0, Math.PI / 2); for (const sx of [-1, 1]) B(g, sx * (hw - 0.2) - 0.01, sx * (hw - 0.2) + 0.01, 0.1, 0.14, hd - 0.01, hd + 0.04, MAT.brass()); });
+more('bar', (g, f) => { cyl(g, 0.02, 0.02, f.w - 0.1, 0, 0.16, f.d / 2 + 0.07, MAT.brass(), 8, 0, Math.PI / 2); for (const sx of [-1, 1]) B(g, sx * (f.w / 2 - 0.15) - 0.01, sx * (f.w / 2 - 0.15) + 0.01, 0.14, 0.18, f.d / 2 - 0.01, f.d / 2 + 0.07, MAT.brass()); });
+more('pingpong', (g, f) => { const h = f.h ?? 0.76; for (const sz of [-1, 1]) B(g, -0.02, 0.02, h + 0.1, h + 0.15, sz * (f.d / 2 + 0.01) - 0.02, sz * (f.d / 2 + 0.01) + 0.02, MAT.black()); // zaciski siatki
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) cyl(g, 0.018, 0.018, 0.012, sx * f.w * 0.3, 0.006, sz * (f.d / 2 - 0.145), MAT.matte(), 6); });
+more('hammock', (g, f) => { const r = f.w / 2, cy = 0.95; const t = new THREE.Mesh(new THREE.TorusGeometry(r * 1.0, 0.012, 6, 28), mat('rope', () => new THREE.MeshStandardMaterial({ color: 0xd8cfb8, roughness: 1 }))); t.rotation.x = Math.PI / 2 - 0.35; t.position.set(0, cy + r * 0.45, -r * 0.1); g.add(t); // obręcz makramy
+  const sp = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.008, 6, 16), MAT.brass()); sp.position.y = cy + r * 1.15 + 0.22; g.add(sp); });
+more('lifebuoy', (g, f) => { B(g, -0.04, 0.04, 0.0, f.w, -0.002, 0.03, MAT.black()); for (const a of [0.8, 2.34, 3.9, 5.5]) { const l = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.007, 5, 12, Math.PI), mat('rope', () => new THREE.MeshStandardMaterial({ color: 0xd8cfb8, roughness: 1 }))); l.position.set(Math.cos(a) * (f.w / 2 - 0.06), f.w / 2 + Math.sin(a) * (f.w / 2 - 0.06), 0.1); l.rotation.z = a - Math.PI / 2; g.add(l); } });
+more('ticker_machine', (g) => { cyl(g, 0.24, 0.26, 0.04, 0, 0.02, 0, MAT.brass(), 20); const c = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.004, 5, 16, Math.PI * 1.4), MAT.ceramic()); c.position.set(0.06, 0.96, 0.1); c.rotation.set(0.4, 0.3, 0); g.add(c); });
+for (const t of ['board', 'led_wall']) more(t, (g, f) => { const m = MAT.chrome(); B(g, -f.w / 2 - 0.065, f.w / 2 + 0.065, f.h + 0.058, f.h + 0.064, f.d / 2 - 0.05, f.d / 2 - 0.015, m); B(g, -f.w / 2 - 0.065, f.w / 2 + 0.065, -0.064, -0.058, f.d / 2 - 0.05, f.d / 2 - 0.015, m); for (const sx of [-1, 1]) B(g, sx * f.w * 0.3 - 0.03, sx * f.w * 0.3 + 0.03, f.h * 0.3, f.h * 0.7, -f.d / 2 - 0.03, -f.d / 2, MAT.matte()); });
+more('rig_model', (g, f) => { const s = f.w, y = (f.pedestal ?? 0.95) + 0.01, m = mat('derrick2', () => new THREE.MeshStandardMaterial({ color: 0xd8d2c4, roughness: 0.55 }));
+  const bx = s * 0.2, bz = s * 0.18, base = s * 0.07, topw = s * 0.02, H = s * 0.6;
+  const corner = (k, lv) => { const t = lv / 3, w = base + (topw - base) * t; return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => new THREE.Vector3(bx + a * w, y + s * 0.42 + H * t, bz + b * w))[k]; };
+  for (let lv = 0; lv < 3; lv++) for (let k = 0; k < 4; k++) { const A = corner(k, lv), B2 = corner(k, lv + 1), A2 = corner((k + 1) % 4, lv), B3 = corner((k + 1) % 4, lv + 1);
+    for (const [p, q] of [[A, B2], [B2, A2], [A, B3]]) { const d = q.clone().sub(p), c = cyl(g, 0.0035, 0.0035, d.length(), (p.x + q.x) / 2, (p.y + q.y) / 2, (p.z + q.z) / 2, m, 4); c.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); } }
+  const boom = cyl(g, 0.004, 0.004, s * 0.35, -s * 0.2, y + s * 0.62, s * 0.3, m, 4, 0, Math.PI / 2 - 0.5); }); // żuraw
 
 export function setContext(ctx) { C = ctx; }
 export function hasModel(type) { return !!BUILDERS[type]; }

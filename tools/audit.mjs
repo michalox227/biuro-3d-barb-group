@@ -2,6 +2,7 @@
 import { writeFileSync } from 'node:fs';
 import { HALL, MEZZ, ROOMS, CAPSULES, STAIRS } from '../js/layout.js';
 import { FURNITURE } from '../js/furniture.js';
+import { MODEL_STATUS } from '../js/model_status.js';
 
 const issues = [];
 const warn = (id, msg, sev = 'warn') => issues.push({ id, sev, msg });
@@ -34,6 +35,16 @@ const registry = FURNITURE.map(f => {
   if (fp && (fp.x0 < -HALL.width / 2 || fp.x1 > HALL.width / 2 || fp.z1 > HALL.length || fp.z0 < HALL.front)) warn(f.id, 'obrys poza halą', 'error');
   return { id: f.id, type: f.type, room: f.room, level: r ? r.level : null, company: f.company ?? null, w: f.w ?? null, d: f.d ?? null, h: f.h ?? null, x: f.x, z: f.z, y, rot: f.rot ?? 0, collide: f.collide ?? null, fp };
 });
+
+// zgodność rejestru ulepszonych modeli z faktycznie używanymi typami
+{ const used = new Set(FURNITURE.map(f => f.type));
+  for (const t of Object.keys(MODEL_STATUS)) if (!used.has(t)) warn(`model_status:${t}`, 'typ oznaczony jako ulepszony, ale bez instancji w FURNITURE (info)', 'info'); }
+
+// nakładanie się prostokątów pomieszczeń na tym samym poziomie (open_space to pomieszczenie-tło całej hali, pomijane)
+{ const rs = ROOMS.filter(r => r.id !== 'open_space');
+  for (let i = 0; i < rs.length; i++) for (let j = i + 1; j < rs.length; j++) { const a = rs[i], b = rs[j]; if (a.level !== b.level) continue;
+    const ox = Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0), oz = Math.min(a.z1, b.z1) - Math.max(a.z0, b.z0);
+    if (ox > 0.01 && oz > 0.01) warn(`${a.id} × ${b.id}`, `prostokąty pomieszczeń nakładają się (${ox.toFixed(2)} × ${oz.toFixed(2)} m)`); } }
 
 // przenikanie obrysów (tylko duże bryły stojące na posadzce tego samego poziomu)
 const solid = registry.filter(r => r.fp && !FLAT.has(r.type) && !WALL.has(r.type) && r.y < 0.3 + (r.level ? MEZZ.floorY : 0) && !['plant', 'chair', 'chair_office', 'barstool'].includes(r.type));
