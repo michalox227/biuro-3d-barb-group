@@ -17,6 +17,13 @@ Potrzebny jest internet (Three.js ładuje się z cdn.jsdelivr.net). Plik `index.
 - Obrót `rot`: 0 = front w stronę wejścia, 90 = w prawo (+x), -90 = w lewo (−x), 180 = w głąb hali.
 - Historia zmian: `CHANGELOG.md`.
 
+## Testy i narzędzia (`tools/`)
+- `node tools/audit.mjs [--json plik]` – audyt danych: unikalne ID, pomieszczenia, liczby x/z, obrysy w pomieszczeniach, nakładanie brył (kod wyjścia 1 przy błędzie).
+- `node tools/walktest.mjs <port>` – test kolizji: schody w obie strony, balustrada, ściany, losowe marsze.
+- `node tools/shots.mjs <etykieta> x <port>` – 36 zrzutów ze stałych kamer; `tools/perf.mjs <port>` – pomiar klatek/draw calls/trójkątów.
+  Testy z przeglądarką wymagają `playwright`, google-chrome i serwera statycznego (patrz `tools/localsite.sh`).
+- Klawisz **T** (lub `#tech` w adresie) pokazuje obrysy techniczne kuchni; w trybie zwykłym są ukryte.
+
 ## Struktura
 
 Pliki:

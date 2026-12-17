@@ -650,11 +650,10 @@ const BUILDERS = {
     const h = f.h ?? 0.85, along = f.d > f.w, L = along ? f.d : f.w, T = along ? f.w : f.d, r = R(f.seed ?? 5);
     RB(g, -f.w / 2, f.w / 2, 0, h, -f.d / 2, f.d / 2, MAT.walnut(), 0.02);
     B(g, -f.w / 2 + 0.04, f.w / 2 - 0.04, h - 0.03, h - 0.01, -f.d / 2 + 0.04, f.d / 2 - 0.04, MAT.soil());
-    const n = Math.round(L / 0.16);
+    const hh = f.hedge ?? 0.45, n = Math.round(L / 0.15) * 9, G0 = leafGeo(0.13, 0.06, 0.2), G1 = leafGeo(0.09, 0.045, 0.15); // żywopłot z pojedynczych liści (zamiast brył)
     for (let i = 0; i < n; i++) {
-      const u = -L / 2 + 0.12 + (L - 0.24) * i / (n - 1), v = (r() - 0.5) * T * 0.5;
-      const m = new THREE.Mesh(new THREE.IcosahedronGeometry(0.16 + r() * 0.1, 0), r() < .5 ? MAT.leaf() : MAT.leaf2());
-      m.position.set(along ? v : u, h + 0.12 + r() * (f.hedge ?? 0.45), along ? u : v); m.scale.set(1.2, 0.9, 1.2); m.rotation.set(r(), r() * 3, r()); m.castShadow = true; g.add(m);
+      const u = -L / 2 + 0.06 + (L - 0.12) * r(), v = (r() - 0.5) * T * 0.85, y = h + 0.03 + hh * Math.pow(r(), 0.8), yaw = r() * 6.28;
+      leaf(g, i % 3 ? G0 : G1, (((i + Math.floor(u * 5)) % 4) + 4) % 4, along ? v : u, y, along ? u : v, -0.2 - r() * 1.0, yaw, 0);
     }
   },
   rig_model: (g, f) => { // model platformy wiertniczej na postumencie (GO ON [OFF] SHORE)

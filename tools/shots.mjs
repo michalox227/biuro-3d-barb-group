@@ -29,7 +29,7 @@ console.log('czas ładowania [s]:', ((Date.now() - t0) / 1000).toFixed(1));
 for (const [name, a, ...r] of S) {
   if (process.env.SKIP_EXISTING && existsSync(`${dir}/${name}.png`)) continue;
   if (a === 'plan') {
-    await p.evaluate(() => { document.querySelector('.plan-overlay')?.remove(); }); await p.evaluate(() => document.getElementById('plan-btn').click()); await p.waitForTimeout(500);
+    await p.evaluate(() => { document.querySelector('#plan-overlay, .plan-overlay')?.remove(); }); await p.evaluate(() => document.getElementById('plan-btn').click()); await p.waitForSelector('.plan-tab[data-level="0"]', { timeout: 180000 }); await p.waitForTimeout(500);
     await p.evaluate(l => document.querySelector(`.plan-tab[data-level="${l}"]`).click(), r[0]); await p.waitForTimeout(800);
   } else {
     await p.evaluate(() => document.querySelector('#plan-overlay, .plan-overlay')?.remove());
