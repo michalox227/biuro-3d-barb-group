@@ -204,7 +204,7 @@ function tufting(g, x0, x1, y0, y1, z) { // pikowanie oparcia: guziki w układzi
   const bm = MAT.brass();
   for (let j = 0; j < rows; j++) for (let i = 0; i < nx + (j % 2 ? -1 : 0); i++) {
     const x = x0 + (x1 - x0) * (i + (j % 2 ? 0.5 : 0) + (j % 2 ? 0 : 0)) / Math.max(1, nx - 1), y = y0 + (y1 - y0) * (j + 0.5) / rows;
-    const b = new THREE.Mesh(new THREE.SphereGeometry(0.011, 8, 6), bm); b.position.set(x, y, z); g.add(b);
+    const b = new THREE.Mesh(new THREE.SphereGeometry(0.011, 6, 4), bm); b.position.set(x, y, z); g.add(b);
   }
   for (let j = 1; j < rows; j++) { const y = y0 + (y1 - y0) * j / rows; const l = B(g, x0, x1, y - 0.003, y + 0.003, z - 0.006, z - 0.002, MAT.black()); l.castShadow = false; }
 }
@@ -248,7 +248,7 @@ function leafGeo(len, wid, bend = 0.25) { // liść z krzywej Béziera, lekko wy
   const k = `${len.toFixed(3)}_${wid.toFixed(3)}_${bend}`; if (LEAF_GEOS[k]) return LEAF_GEOS[k];
   const sh = new THREE.Shape(); sh.moveTo(0, 0);
   sh.bezierCurveTo(wid * 0.95, len * 0.22, wid * 0.7, len * 0.72, 0, len); sh.bezierCurveTo(-wid * 0.7, len * 0.72, -wid * 0.95, len * 0.22, 0, 0);
-  const geo = new THREE.ShapeGeometry(sh, 4), p = geo.attributes.position;
+  const geo = new THREE.ShapeGeometry(sh, 3), p = geo.attributes.position;
   for (let i = 0; i < p.count; i++) { const y = p.getY(i) / len; p.setZ(i, bend * len * y * y - Math.abs(p.getX(i)) * 0.25); }
   geo.computeVertexNormals(); return (LEAF_GEOS[k] = geo);
 }
@@ -562,20 +562,20 @@ function blob(g, r, sx, sy, sz, x, y, z, m) { const o = new THREE.Mesh(new THREE
 function bull(g, f) { // byk z brązu: tułów, kłąb, szyja, głowa z kufą i uszami, rogi, nogi z kopytami, ogon z kitką
   const ph = f.pedestal ?? 0.55; RB(g, -f.w / 2, f.w / 2, 0, ph, -f.d / 2, f.d / 2, MAT.stone(), 0.02);
   const b = new THREE.Group(); const s = (f.w - 0.1) / 1.35; b.scale.setScalar(s); b.position.y = ph; g.add(b); const M = BRONZE();
-  blob(b, 0.5, 1.0, 0.52, 0.42, -0.05, 0.78, 0, M); blob(b, 0.4, 0.8, 0.8, 0.55, 0.3, 0.9, 0, M);   // tułów + masywny kłąb
-  blob(b, 0.3, 0.9, 0.7, 0.75, 0.5, 0.8, 0, M);                                                      // szyja
-  blob(b, 0.2, 1.3, 0.9, 0.8, 0.78, 0.7, 0, M); blob(b, 0.12, 1.0, 0.8, 0.95, 0.94, 0.62, 0, M);     // czaszka + kufa
-  blob(b, 0.045, 1, 0.8, 1.2, 1.03, 0.58, 0.05, M); blob(b, 0.045, 1, 0.8, 1.2, 1.03, 0.58, -0.05, M); // nozdrza
+  blob(b, 0.5, 1.0, 0.52, 0.45, -0.05, 0.68, 0, M); blob(b, 0.4, 0.8, 0.8, 0.58, 0.3, 0.8, 0, M);   // tułów + masywny kłąb
+  blob(b, 0.3, 0.9, 0.7, 0.8, 0.5, 0.7, 0, M);                                                      // szyja
+  blob(b, 0.2, 1.3, 0.9, 0.8, 0.78, 0.58, 0, M); blob(b, 0.12, 1.0, 0.8, 0.95, 0.94, 0.5, 0, M);     // czaszka + kufa
+  blob(b, 0.045, 1, 0.8, 1.2, 1.03, 0.46, 0.05, M); blob(b, 0.045, 1, 0.8, 1.2, 1.03, 0.46, -0.05, M); // nozdrza
   for (const sz of [-1, 1]) {
-    const h = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.024, 8, 18, Math.PI * 0.7), M); h.position.set(0.72, 0.9, sz * 0.15); h.rotation.set(0, sz * 1.25, 0.5); b.add(h);
-    const ear = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), M); ear.scale.set(0.5, 1.2, 0.25); ear.position.set(0.66, 0.84, sz * 0.2); ear.rotation.z = 0.5; b.add(ear);
+    const h = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.024, 8, 18, Math.PI * 0.7), M); h.position.set(0.72, 0.78, sz * 0.15); h.rotation.set(0, sz * 1.25, 0.5); b.add(h);
+    const ear = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), M); ear.scale.set(0.5, 1.2, 0.25); ear.position.set(0.66, 0.72, sz * 0.2); ear.rotation.z = 0.5; b.add(ear);
   }
   for (const [x, z, a, front] of [[0.4, 0.14, -0.2, 1], [0.4, -0.14, 0.12, 1], [-0.4, 0.14, 0.3, 0], [-0.4, -0.14, -0.15, 0]]) {
-    const l = cyl(b, front ? 0.07 : 0.06, 0.04, 0.5, x + Math.sin(a) * 0.1, 0.35, z, M, 12); l.rotation.z = a;
-    cyl(b, 0.05, 0.055, 0.05, x + Math.sin(a) * 0.19, 0.04, z, MAT.black(), 10);   // kopyto
-    if (!front) blob(b, 0.1, 0.8, 1.1, 0.7, x - 0.03, 0.58, z, M);               // udo
+    const l = cyl(b, front ? 0.095 : 0.085, 0.05, 0.42, x + Math.sin(a) * 0.08, 0.27, z * 1.25, M, 12); l.rotation.z = a;
+    cyl(b, 0.058, 0.065, 0.05, x + Math.sin(a) * 0.15, 0.03, z * 1.25, MAT.black(), 10);   // kopyto
+    if (!front) blob(b, 0.13, 0.8, 1.1, 0.8, x - 0.03, 0.46, z * 1.25, M);               // udo
   }
-  const tail = cyl(b, 0.02, 0.012, 0.5, -0.6, 0.9, 0, M, 8); tail.rotation.z = 0.5; blob(b, 0.05, 0.8, 1.6, 0.8, -0.79, 0.62, 0, M);
+  const tail = cyl(b, 0.02, 0.012, 0.45, -0.58, 0.72, 0, M, 8); tail.rotation.z = 0.25; blob(b, 0.05, 0.8, 1.6, 0.8, -0.66, 0.46, 0, M);
 }
 function tickerMachine(g, f) {
   cyl(g, 0.16, 0.2, 0.95, 0, 0.475, 0, MAT.black(), 24); cyl(g, 0.2, 0.2, 0.05, 0, 0.975, 0, MAT.brass(), 24);
@@ -603,7 +603,7 @@ const BUILDERS = {
     const kb = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.125), KEYS_MAT()); kb.rotation.x = -Math.PI / 2; kb.position.set(0, h + 0.0215, f.d / 2 - 0.2225); g.add(kb); // klawisze (tekstura)
     RB(g, 0.27, 0.32, h, h + 0.028, f.d / 2 - 0.25, f.d / 2 - 0.17, MAT.black(), 0.02); // mysz
     { const cp = new THREE.CatmullRomCurve3([new THREE.Vector3(0, h - 0.02, -f.d / 2 + 0.05), new THREE.Vector3(0.05, h - 0.3, -f.d / 2 + 0.06), new THREE.Vector3(0.08, 0.02, -f.d / 2 + 0.12), new THREE.Vector3(0.3, 0.01, -f.d / 2 + 0.3)]);
-      const cb = new THREE.Mesh(new THREE.TubeGeometry(cp, 14, 0.012, 5), MAT.black()); cb.castShadow = false; g.add(cb); } // wiązka kabli do podłogi
+      const cb = new THREE.Mesh(new THREE.TubeGeometry(cp, 10, 0.012, 4), MAT.black()); cb.castShadow = false; g.add(cb); } // wiązka kabli do podłogi
     accessories(g, f, h);
     if (f.chair !== false) officeChair(g, 0, f.d / 2 + 0.38, Math.PI, f.exec);
   },
@@ -626,7 +626,13 @@ const BUILDERS = {
   rug: (g, f) => { const m = B(g, -f.w / 2, f.w / 2, 0.002, 0.014, -f.d / 2, f.d / 2, rugMat(f.seed ?? 1, f.tone ?? 'warm')); m.castShadow = false; },
   plant: (g, f) => plant(g, f.w ?? 0.6, f.h ?? 1.6, f.seed ?? 1),
   floor_lamp: (g, f) => { const h = f.h ?? 1.6; cyl(g, 0.16, 0.16, 0.02, 0, 0.01, 0, MAT.brass(), 24); cyl(g, 0.012, 0.012, h, 0, h / 2, 0, MAT.brass(), 8); const s = cyl(g, 0.12, 0.2, 0.26, 0, h - 0.05, 0, MAT.black(), 24); s.geometry = new THREE.CylinderGeometry(0.12, 0.2, 0.26, 24, 1, true); s.material = MAT.black(); const b = cyl(g, 0.19, 0.19, 0.005, 0, h - 0.17, 0, MAT.glow(), 20); },
-  tv: (g, f) => { screen(g, f.w, f.h, 0, f.h / 2, -f.d / 2 + 0.03, f.screen ?? 'video', f.seed ?? 3); },
+  tv: (g, f) => { // telewizor: rama 8 mm, panel, tylna obudowa z uchwytem (nóżka-kolumna lub wiszący), dioda stanu
+    const z = -f.d / 2 + 0.03, bt = 0.008;
+    screen(g, f.w, f.h, 0, f.h / 2, z, f.screen ?? 'video', f.seed ?? 3);
+    B(g, -f.w / 2 - bt, f.w / 2 + bt, f.h / 2 - f.h / 2 - bt, f.h + bt, z - 0.045, z - 0.004, MAT.black()); // ramka + korpus
+    B(g, -f.w * 0.3, f.w * 0.3, f.h * 0.15, f.h * 0.85, z - 0.07, z - 0.045, MAT.matte());                   // wypukłość tyłu
+    B(g, -0.006, 0.006, -bt, 0.0, z + 0.002, z + 0.006, MAT.led());                                            // dioda
+  },
   screen_proj: (g, f) => { B(g, -f.w / 2 - 0.05, f.w / 2 + 0.05, f.h, f.h + 0.08, -f.d / 2, f.d / 2, MAT.black()); const p = new THREE.Mesh(new THREE.PlaneGeometry(f.w, f.h * 0.95), screenMat('game', 2)); p.position.set(0, f.h / 2, -f.d / 2 + 0.02); g.add(p); },
   videowall: (g, f) => {
     const n = f.count ?? 3, sw = (f.w - 0.04 * (n - 1)) / n, sh = sw * 0.5625, y0 = f.screenY ?? 1.1;
@@ -713,7 +719,7 @@ const BUILDERS = {
     g.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0xd8cfb8 })));
   },
   billiard: (g, f) => billiard(g, f.w, f.d, f.h ?? 0.8),
-  pouf: (g, f) => { const o = RB(g, -f.w / 2, f.w / 2, 0, f.h ?? 0.42, -f.w / 2, f.w / 2, f.material === 'fabric' ? MAT.fabric() : MAT.leatherPlain(), 0.12); },
+  pouf: (g, f) => { const hh = f.h ?? 0.42, mm = f.material === 'fabric' ? MAT.fabric() : MAT.leatherPlain(); RB(g, -f.w / 2, f.w / 2, 0.02, hh, -f.w / 2, f.w / 2, mm, 0.12); B(g, -f.w / 2 + 0.04, f.w / 2 - 0.04, 0, 0.02, -f.w / 2 + 0.04, f.w / 2 - 0.04, MAT.black()); const sm = B(g, -f.w / 2 - 0.002, f.w / 2 + 0.002, hh * 0.55, hh * 0.55 + 0.004, -f.w / 2 - 0.002, f.w / 2 + 0.002, MAT.black()); sm.castShadow = false; const bt = new THREE.Mesh(new THREE.SphereGeometry(0.012, 8, 6), MAT.brass()); bt.position.set(0, hh + 0.004, 0); g.add(bt); },
   pendant: pendant,
   projector: (g, f) => { const y = f.hang ?? 2.4; B(g, -0.17, 0.17, y, y + 0.12, -0.15, 0.15, MAT.ceramic()); cyl(g, 0.04, 0.04, 0.03, 0, y + 0.06, 0.16, MAT.black(), 12, Math.PI / 2); cyl(g, 0.006, 0.006, (f.ceiling ?? 3) - y, 0, ((f.ceiling ?? 3) + y) / 2, 0, MAT.black(), 4); },
   console: (g, f) => { B(g, -f.w / 2, f.w / 2, 0, f.h, -f.d / 2, f.d / 2, MAT.ceramic()); B(g, -f.w / 2 + 0.02, f.w / 2 - 0.02, f.h * 0.45, f.h * 0.55, -f.d / 2 - 0.002, f.d / 2 + 0.002, MAT.black()); },
@@ -738,8 +744,12 @@ const BUILDERS = {
     const sp = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.009, 8, 16, Math.PI / 2), MAT.chrome()); sp.rotation.set(0, -Math.PI / 2, Math.PI / 2); sp.position.set(0, 0.26, -0.21); g.add(sp);
     B(g, -0.006, 0.006, 0.24, 0.3, -0.285, -0.265, MAT.chrome()); // dźwignia
   },
-  mattress: (g, f) => { RB(g, -f.w / 2, f.w / 2, 0, f.h ?? 0.16, -f.d / 2, f.d / 2, MAT.linen(), 0.05); const ph = (f.h ?? 0.16); B(g, f.w / 2 - 0.45, f.w / 2 - 0.08, ph, ph + 0.1, -f.d / 2 + 0.12, f.d / 2 - 0.12, MAT.linen()); B(g, -f.w / 2 + 0.05, f.w / 2 * 0.2, ph, ph + 0.04, -f.d / 2 + 0.02, f.d / 2 - 0.02, MAT.blanket()); },
-  lockers: (g, f) => { B(g, -f.w / 2, f.w / 2, 0, f.h, -f.d / 2, f.d / 2, MAT.black()); const n = Math.max(2, Math.round(f.w / 0.4)); for (let i = 0; i < n; i++) { const x = -f.w / 2 + f.w * (i + 0.5) / n; for (const y of [f.h * 0.25, f.h * 0.75]) { B(g, x - f.w / n / 2 + 0.01, x + f.w / n / 2 - 0.01, y - f.h * 0.24, y + f.h * 0.24, f.d / 2, f.d / 2 + 0.005, MAT.walnut()); B(g, x + f.w / n / 2 - 0.06, x + f.w / n / 2 - 0.04, y - 0.05, y + 0.05, f.d / 2, f.d / 2 + 0.02, MAT.brass()); } } },
+  mattress: (g, f) => { const ph = f.h ?? 0.16; RB(g, -f.w / 2, f.w / 2, 0, ph, -f.d / 2, f.d / 2, MAT.linen(), 0.05);
+    RB(g, f.w / 2 - 0.5, f.w / 2 - 0.06, ph, ph + 0.11, -f.d / 2 + 0.1, f.d / 2 - 0.1, MAT.linen(), 0.05);               // poduszka
+    RB(g, -f.w / 2 + 0.03, f.w / 2 * 0.2, ph, ph + 0.05, -f.d / 2 + 0.01, f.d / 2 - 0.01, MAT.blanket(), 0.025);            // koc
+    RB(g, f.w / 2 * 0.2 - 0.02, f.w / 2 * 0.2 + 0.12, ph, ph + 0.07, -f.d / 2 + 0.01, f.d / 2 - 0.01, MAT.blanket(), 0.03); // zagięcie koca
+  },
+  lockers: (g, f) => { B(g, -f.w / 2, f.w / 2, 0, f.h, -f.d / 2, f.d / 2, MAT.black()); const n = Math.max(2, Math.round(f.w / 0.4)); for (let i = 0; i < n; i++) { const x = -f.w / 2 + f.w * (i + 0.5) / n; for (const y of [f.h * 0.25, f.h * 0.75]) { B(g, x - f.w / n / 2 + 0.01, x + f.w / n / 2 - 0.01, y - f.h * 0.24, y + f.h * 0.24, f.d / 2, f.d / 2 + 0.005, MAT.walnut()); B(g, x + f.w / n / 2 - 0.06, x + f.w / n / 2 - 0.04, y - 0.05, y + 0.05, f.d / 2, f.d / 2 + 0.02, MAT.brass()); for (let v = 0; v < 4; v++) B(g, x - 0.06, x + 0.06, y + f.h * 0.19 - v * 0.012, y + f.h * 0.19 - v * 0.012 + 0.004, f.d / 2 + 0.004, f.d / 2 + 0.008, MAT.black()); B(g, x - 0.02, x + 0.02, y + f.h * 0.14, y + f.h * 0.14 + 0.02, f.d / 2 + 0.004, f.d / 2 + 0.008, MAT.brass()); } } },
   led_wall: (g, f) => { B(g, -f.w / 2 - 0.06, f.w / 2 + 0.06, -0.06, f.h + 0.06, -f.d / 2, f.d / 2 - 0.02, MAT.black()); const p = new THREE.Mesh(new THREE.PlaneGeometry(f.w, f.h), emissive(ledBoard(f.text ?? 'BARB GROUP'), 1.0)); p.position.set(0, f.h / 2, f.d / 2 - 0.015); g.add(p); },
   ticker: (g, f) => { B(g, -f.w / 2, f.w / 2, 0, f.h, -f.d / 2, f.d / 2 - 0.01, MAT.black()); const t = tickerStrip(); t.repeat.set(1, 1); const p = new THREE.Mesh(new THREE.PlaneGeometry(f.w, f.h * 0.8), emissive(t, 1.0)); p.position.set(0, f.h / 2, f.d / 2 - 0.005); g.add(p); },
   clocks: (g, f) => { const cities = f.cities ?? [['America/New_York', 'NEW YORK'], ['Europe/London', 'LONDON'], ['Europe/Warsaw', 'WARSZAWA'], ['Europe/Malta', 'VALLETTA'], ['Asia/Tokyo', 'TOKYO']]; const n = cities.length, cw = f.w / n; cities.forEach(([tz, c], i) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(cw * 0.8, cw * 0.8 * 1.25), emissive(clockFace(tz, c), 0.85)); p.position.set(-f.w / 2 + cw * (i + 0.5), f.h / 2, 0.02); g.add(p); }); },

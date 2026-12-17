@@ -749,7 +749,7 @@ function addFurniture(f) {
   const VINE_GREENS = [0x2d5a27, 0x3b6b2e, 0x244a20, 0x4b7d36, 0x1f3f1c, 0x5d8a3c];
   const VINE_STEM = new THREE.MeshStandardMaterial({ color: 0x3a3a22, roughness: 0.9 });
   const VINE_LEAF = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.68, side: THREE.DoubleSide });
-  const LEAF_GEO = (() => { const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.bezierCurveTo(0.55, 0.12, 0.62, 0.78, 0, 1.15); sh.bezierCurveTo(-0.62, 0.78, -0.55, 0.12, 0, 0); const g = new THREE.ShapeGeometry(sh, 6); g.rotateX(0); return g; })();
+  const LEAF_GEO = (() => { const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.bezierCurveTo(0.55, 0.12, 0.62, 0.78, 0, 1.15); sh.bezierCurveTo(-0.62, 0.78, -0.55, 0.12, 0, 0); const g = new THREE.ShapeGeometry(sh, 3); g.rotateX(0); return g; })();
   const grids = [
     { cx: -2, cz: 4, lx: 7, lz: 5 },
     { cx: 3,  cz: 10, lx: 8, lz: 4.5 },
